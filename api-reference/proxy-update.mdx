@@ -7,7 +7,7 @@ openapi: "POST /auth/proxy/update"
 
 Identify the key with body field proxy_key. Legacy POST /v1/auth/proxy/update/{proxy_key} still works but is discouraged.
 
-An update replaces the key's settings. `limit_type`, `model_whitelist` and `ip_whitelist` go back to their defaults (`daily`, unrestricted) when you leave them out, so send the ones you want to keep. `allow_payg` changes only when you send it. See [Spend limit](/api-reference/proxy-create#spend-limit) for what `limit_type` and `allow_payg` do.
+`limit_type`, `model_whitelist`, `ip_whitelist` and `allow_payg` change only when you send them. Send an empty list to remove a whitelist. See [Spend limit](/api-reference/proxy-create#spend-limit) for what `limit_type` and `allow_payg` do.
 
 `expires_at` is a Unix timestamp in the future, or `-1` for no expiry.
 

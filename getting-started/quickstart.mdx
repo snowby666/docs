@@ -29,7 +29,7 @@ icon: 'bolt'
             'Content-Type': 'application/json'
         },
         json={
-            'model': 'gpt-6.2-sol',
+            'model': 'gpt-6-luna',
             'messages': [
                 {'role': 'user', 'content': 'Hello! How are you?'}
             ]
@@ -47,7 +47,7 @@ icon: 'bolt'
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: 'gpt-6.2-sol',
+            model: 'gpt-6-luna',
             messages: [
                 { role: 'user', content: 'Hello! How are you?' }
             ]
@@ -63,7 +63,7 @@ icon: 'bolt'
       -H "Authorization: Bearer YOUR_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
-        "model": "gpt-6.2-sol",
+        "model": "gpt-6-luna",
         "messages": [
           {"role": "user", "content": "Hello! How are you?"}
         ]
@@ -73,7 +73,7 @@ icon: 'bolt'
     </CodeGroup>
 
     <Note>
-    `gpt-6.2-sol` is a Pro model: it needs a Starter plan or above, or pay-as-you-go credits. On the Free plan, use a `:free` model such as `gpt-6-luna:free`. See [Model Access](/billing/model-access).
+    Some models are Pro models, including the GPT-6.2 Sol and Claude models below. They need a Starter plan or above, or pay-as-you-go credits. `gpt-6-luna` works on every plan. See [Model Access](/billing/model-access).
     </Note>
   </Step>
 
