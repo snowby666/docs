@@ -8,11 +8,11 @@ Bring images into your ongoing conversations without switching endpoints. In-cha
 
 ## How it works
 
-- **Base model**: Your chat model (e.g., `claude-sonnet-4-20250514`)
-- **Image model**: Your image generator (e.g., `flux-pro`)
+- **Base model**: Your chat model (e.g., `claude-sonnet-4-6`)
+- **Image model**: Your image generator (e.g., `flux-2-pro`)
 - **Suffix syntax**: `baseModel@imageModel`
 
-**Example suffix**: `claude-sonnet-4-20250514@flux-pro`
+**Example suffix**: `claude-sonnet-4-6@flux-2-pro`
 
 When you use a suffixed model with `chat/completions`, the assistant can respond with content that includes generated image(s) inline with its text, keeping the flow immersive for roleplay and storytelling scenarios.
 
@@ -23,7 +23,7 @@ curl https://api.electronhub.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-20250514@flux-pro",
+    "model": "claude-sonnet-4-6@flux-2-pro",
     "messages": [
       {"role": "system", "content": "You are a narrative game master. Embed images when helpful."},
       {"role": "user", "content": "Generate a vivid, cinematic portrait of a cyberpunk detective at night in neon rain."}

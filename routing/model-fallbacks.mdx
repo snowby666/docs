@@ -8,7 +8,7 @@ icon: 'life-ring'
 
 ```json
 {
-  "model": "claude-sonnet-4-5-20250929",
+  "model": "claude-sonnet-4-6",
   "models": ["gpt-5.1", "deepseek-v4-flash"],
   "messages": [{ "role": "user", "content": "Draft a release note for v2.3." }]
 }
@@ -41,7 +41,7 @@ On Messages, `fallbacks` matches the shape used by Anthropic clients. Each entry
 
 ```json
 {
-  "model": "claude-sonnet-4-5-20250929",
+  "model": "claude-sonnet-4-6",
   "max_tokens": 1024,
   "fallbacks": [{ "model": "gpt-5.1" }, { "model": "glm-5.2" }],
   "messages": [{ "role": "user", "content": "Hello" }]
@@ -68,7 +68,7 @@ from openai import OpenAI
 client = OpenAI(base_url="https://api.electronhub.ai/v1", api_key="YOUR_API_KEY")
 
 response = client.chat.completions.create(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-sonnet-4-6",
     messages=[{"role": "user", "content": "Hello"}],
     extra_body={"models": ["gpt-5.1", "deepseek-v4-flash"]},
 )
@@ -81,7 +81,7 @@ import OpenAI from "openai";
 const client = new OpenAI({ baseURL: "https://api.electronhub.ai/v1", apiKey: "YOUR_API_KEY" });
 
 const response = await client.chat.completions.create({
-  model: "claude-sonnet-4-5-20250929",
+  model: "claude-sonnet-4-6",
   messages: [{ role: "user", content: "Hello" }],
   // @ts-expect-error Electron Hub extension
   models: ["gpt-5.1", "deepseek-v4-flash"],

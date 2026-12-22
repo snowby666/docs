@@ -11,7 +11,7 @@ description: 'Create a chat completion'
 ### Request Body
 
 <ParamField body="model" type="string" required>
-  Model to use for completion (e.g., `gpt-4o`, `gpt-5.1`, `claude-sonnet-4-6`, `deepseek-r1`), or `auto` to let the [Auto Router](/routing/auto-router) choose. Accepts [model variants](/routing/model-variants) such as `:nitro`, `:floor`, `:exacto`, `:high`, and `:reasoning-exclude`.
+  Model to use for completion (e.g., `gpt-4o`, `gpt-5.1`, `claude-sonnet-4-6`, `deepseek-v4-pro`), or `auto` to let the [Auto Router](/routing/auto-router) choose. Accepts [model variants](/routing/model-variants) such as `:nitro`, `:floor`, `:exacto`, `:high`, and `:reasoning-exclude`.
 </ParamField>
 
 <ParamField body="messages" type="array" required>
@@ -125,7 +125,7 @@ data: {"choices":[{"delta":{"content":"<think>Let me think...</think>The answer 
 Reasoning can be hidden in three equivalent ways. The model still reasons and the reasoning tokens are billed, but they are removed from the response:
 
 1. Request body: `{ "reasoning": { "exclude": true } }`
-2. Model suffix: `"model": "deepseek-r1:reasoning-exclude"`
+2. Model suffix: `"model": "deepseek-v4-pro-thinking:reasoning-exclude"`
 3. Request body: `{ "reasoning_effort": "none" }` *(honored on OpenAI-shaped models only; ignored elsewhere).*
 
 When excluded, neither the `reasoning` field nor `<think>` tags appear in the response, regardless of which endpoint variant was hit.
@@ -145,7 +145,7 @@ response = requests.post(
         'Content-Type': 'application/json'
     },
     json={
-        'model': 'deepseek-r1',
+        'model': 'deepseek-v4-pro-thinking',
         'messages': [{'role': 'user', 'content': "What's 2 + 2?"}],
         'reasoning_effort': 'medium'
     }
@@ -163,7 +163,7 @@ const res = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'deepseek-r1',
+    model: 'deepseek-v4-pro-thinking',
     messages: [{ role: 'user', content: "What's 2 + 2?" }],
     reasoning_effort: 'medium'
   })
@@ -179,7 +179,7 @@ curl https://api.electronhub.ai/v1legacy/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek-r1",
+    "model": "deepseek-v4-pro-thinking",
     "messages": [{"role": "user", "content": "What is 2+2?"}]
   }'
 
@@ -188,7 +188,7 @@ curl https://api.electronhub.ai/v1thinking/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek-r1",
+    "model": "deepseek-v4-pro-thinking",
     "messages": [{"role": "user", "content": "What is 2+2?"}]
   }'
 
@@ -197,7 +197,7 @@ curl https://api.electronhub.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "deepseek-r1:reasoning-exclude",
+    "model": "deepseek-v4-pro-thinking:reasoning-exclude",
     "messages": [{"role": "user", "content": "What is 2+2?"}]
   }'
 ```
@@ -213,7 +213,7 @@ curl https://api.electronhub.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "gpt-6.2-sol",
     "messages": [
       {"role": "user", "content": "Tell me a story"}
     ],
@@ -230,7 +230,7 @@ curl https://api.electronhub.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-4",
+    "model": "gpt-6.2-sol",
     "messages": [
       {"role": "user", "content": "What is the weather like in Boston?"}
     ],

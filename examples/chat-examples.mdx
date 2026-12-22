@@ -20,11 +20,11 @@ const response = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'gpt-3.5-turbo',
+    model: 'gpt-6.2-sol',
     messages: [
       { role: 'user', content: 'What is the capital of France?' }
     ],
-    max_tokens: 100
+    max_tokens: 1000
   })
 });
 
@@ -42,11 +42,11 @@ response = requests.post(
         'Content-Type': 'application/json'
     },
     json={
-        'model': 'gpt-3.5-turbo',
+        'model': 'gpt-6.2-sol',
         'messages': [
             {'role': 'user', 'content': 'What is the capital of France?'}
         ],
-        'max_tokens': 100
+        'max_tokens': 1000
     }
 )
 
@@ -58,11 +58,11 @@ curl -X POST "https://api.electronhub.ai/v1/chat/completions" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "gpt-6.2-sol",
     "messages": [
       {"role": "user", "content": "What is the capital of France?"}
     ],
-    "max_tokens": 100
+    "max_tokens": 1000
   }'
 ```
 
@@ -87,10 +87,9 @@ const response = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'gpt-3.5-turbo',
+    model: 'gpt-6.2-sol',
     messages: conversationHistory,
-    max_tokens: 150,
-    temperature: 0.7
+    max_tokens: 1000
   })
 });
 
@@ -119,13 +118,12 @@ Provide helpful, professional responses. If you need to escalate, say "Let me co
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-4',
+      model: 'gpt-6.2-sol',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: userMessage }
       ],
-      max_tokens: 300,
-      temperature: 0.3
+      max_tokens: 1000
     })
   });
 
@@ -160,13 +158,12 @@ Always include error handling when appropriate.`;
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-4',
+      model: 'gpt-6.2-sol',
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: codeQuestion }
       ],
-      max_tokens: 1000,
-      temperature: 0.2
+      max_tokens: 4000
     })
   });
 
@@ -194,10 +191,10 @@ async function streamingChat(messages) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-3.5-turbo',
+      model: 'gpt-6.2-sol',
       messages: messages,
       stream: true,
-      max_tokens: 500
+      max_tokens: 1000
     })
   });
 
@@ -289,7 +286,7 @@ async function chatWithFunctions(userMessage) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-4',
+      model: 'gpt-6.2-sol',
       messages: [
         { role: 'user', content: userMessage }
       ],
@@ -316,7 +313,7 @@ async function chatWithFunctions(userMessage) {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            model: 'gpt-4',
+            model: 'gpt-6.2-sol',
             messages: [
               { role: 'user', content: userMessage },
               message,
@@ -362,7 +359,7 @@ async function moderatedChat(userMessage, conversationHistory = []) {
     },
     body: JSON.stringify({
       input: userMessage,
-      model: 'text-moderation-latest'
+      model: 'omni-moderation-latest'
     })
   });
 
@@ -388,9 +385,9 @@ async function moderatedChat(userMessage, conversationHistory = []) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: 'gpt-3.5-turbo',
+      model: 'gpt-6.2-sol',
       messages: messages,
-      max_tokens: 300
+      max_tokens: 1000
     })
   });
 
@@ -416,9 +413,8 @@ class ChatService {
 
   async sendMessage(messages, options = {}) {
     const {
-      model = 'gpt-3.5-turbo',
-      maxTokens = 500,
-      temperature = 0.7,
+      model = 'gpt-6.2-sol',
+      maxTokens = 1000,
       retries = 3
     } = options;
 
@@ -433,8 +429,7 @@ class ChatService {
           body: JSON.stringify({
             model,
             messages,
-            max_tokens: maxTokens,
-            temperature
+            max_tokens: maxTokens
           })
         });
 

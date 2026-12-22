@@ -46,12 +46,12 @@ Every question sees the same `state`. Send independent questions together in one
 
 ### Images
 
-Jev does not read image bytes. An image part in `state` (`image_url`, `image`, or `input_image`), or any `data:image/` URL, is rejected with `400` and `param` set to `state`. Describe the image with a vision model such as `gemini-2.5-flash`, then put that description in `state`.
+Jev does not read image bytes. An image part in `state` (`image_url`, `image`, or `input_image`), or any `data:image/` URL, is rejected with `400` and `param` set to `state`. Describe the image with a vision model such as `gemini-3.8-flash`, then put that description in `state`.
 
 ```python
 auth = {"Authorization": "Bearer YOUR_API_KEY"}
 text = requests.post("https://api.electronhub.ai/v1/chat/completions", headers=auth, json={
-    "model": "gemini-2.5-flash",
+    "model": "gemini-3.8-flash",
     "messages": [{"role": "user", "content": [
         {"type": "text", "text": "Describe this image."},
         {"type": "image_url", "image_url": {"url": data_url}}]}],

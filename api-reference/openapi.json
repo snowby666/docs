@@ -484,15 +484,61 @@
         "tags": [
           "User"
         ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Entries per page",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "description": "Unix timestamp in seconds. Returns only entries older than this",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/UserLogEntry"
+                  "type": "object",
+                  "required": [
+                    "logs",
+                    "has_more",
+                    "next_before",
+                    "limit"
+                  ],
+                  "properties": {
+                    "logs": {
+                      "type": "array",
+                      "description": "Log entries, newest first",
+                      "items": {
+                        "$ref": "#/components/schemas/UserLogEntry"
+                      }
+                    },
+                    "has_more": {
+                      "type": "boolean",
+                      "description": "Whether older entries are left"
+                    },
+                    "next_before": {
+                      "type": "integer",
+                      "nullable": true,
+                      "description": "Send as before to get the next page; null on the last page"
+                    },
+                    "limit": {
+                      "type": "integer",
+                      "description": "The page size that was used"
+                    }
                   }
                 }
               }
@@ -3584,7 +3630,7 @@
                   "band": 0.07,
                   "q_star": 83.11,
                   "selected": "gemma-4-31b-it",
-                  "cascade": ["deepseek-v4.1-flash", "qwen3.6-35b-a3b"],
+                  "cascade": ["deepseek-v4.1-flash", "qwen4-35b-a3b"],
                   "pick": {
                     "model": "gemma-4-31b-it",
                     "label": "Gemma 4 31B",
@@ -3806,7 +3852,7 @@
                         "ms": 0
                       },
                       "routerFeeUsd": 0.0,
-                      "model": "muse-spark-1.3-contributor",
+                      "model": "muse-ember-1.1",
                       "blocked": false,
                       "fromCache": true,
                       "reason": "Served from cache."
@@ -4251,14 +4297,14 @@
                   "items": [
                     {
                       "key": "212cffb83c8affa0ff8a304e4c403eee7e358742638afd128427b0abe3e180dd",
-                      "model": "muse-spark-1.3-contributor",
+                      "model": "muse-ember-1.1",
                       "at": "2026-11-08T07:34:18.417515Z",
                       "lastUsed": "2026-11-08T07:34:18.527515Z",
                       "ageSeconds": 0,
                       "hits": 1,
                       "tokens": 52,
                       "costUsd": 0.00016069999999999998,
-                      "preview": "Answer from muse-spark-1.3-contributor.",
+                      "preview": "Answer from muse-ember-1.1.",
                       "semantic": false
                     }
                   ]
@@ -4459,7 +4505,7 @@
                       "t": "2026-11-08T07:00:00Z",
                       "byModel": {
                         "deepseek-v4-flash": 2,
-                        "muse-spark-1.3-contributor": 2
+                        "muse-ember-1.1": 2
                       }
                     }
                   ],
@@ -4469,7 +4515,7 @@
                       "pct": 50.0
                     },
                     {
-                      "model": "muse-spark-1.3-contributor",
+                      "model": "muse-ember-1.1",
                       "pct": 50.0
                     }
                   ],
@@ -4635,7 +4681,7 @@
                             "share": 62.5
                           },
                           {
-                            "model": "muse-spark-1.3-contributor",
+                            "model": "muse-ember-1.1",
                             "effort": null,
                             "share": 29.2
                           },
@@ -4655,7 +4701,7 @@
                             "share": 62.5
                           },
                           {
-                            "model": "muse-spark-1.3-contributor",
+                            "model": "muse-ember-1.1",
                             "effort": null,
                             "share": 29.2
                           },
@@ -4700,7 +4746,7 @@
                             "share": 12.5
                           },
                           {
-                            "model": "qwen3.6-35b-a3b",
+                            "model": "qwen4-35b-a3b",
                             "effort": null,
                             "share": 12.5
                           }
@@ -4730,7 +4776,7 @@
                             "share": 8.3
                           },
                           {
-                            "model": "qwen3.5-27b-anko",
+                            "model": "qwen3.8-27b",
                             "effort": null,
                             "share": 4.2
                           }
@@ -5815,7 +5861,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "example": "claude-sonnet-4-5-20250929",
+            "example": "claude-sonnet-4-6",
             "description": "Model id, or \"auto\" for the Auto Router. Accepts variants such as :nitro, :floor, :exacto and :<effort>."
           },
           "messages": {
@@ -6617,7 +6663,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "example": "dall-e-3"
+            "example": "flux-2-pro"
           },
           "prompt": {
             "type": "string",
@@ -6626,27 +6672,18 @@
           "n": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10,
+            "maximum": 4,
             "default": 1,
             "description": "Number of images to generate"
           },
           "quality": {
             "type": "string",
-            "enum": [
-              "standard",
-              "hd"
-            ],
+            "description": "Leave it out or send standard. No current model has other quality levels",
             "default": "standard"
           },
           "size": {
             "type": "string",
-            "enum": [
-              "256x256",
-              "512x512",
-              "1024x1024",
-              "1792x1024",
-              "1024x1792"
-            ],
+            "description": "Image size. Each model lists the sizes it accepts under sizes in GET /models",
             "default": "1024x1024"
           },
           "response_format": {
@@ -6675,7 +6712,7 @@
           "image": {
             "type": "string",
             "format": "binary",
-            "description": "The image to edit"
+            "description": "The image to edit: PNG, JPEG, GIF or WebP, up to 5 MB. Repeat the field to send up to 8 images"
           },
           "prompt": {
             "type": "string",
@@ -6683,21 +6720,17 @@
           },
           "model": {
             "type": "string",
-            "example": "flux-1-kontext-pro"
+            "example": "flux-2-klein-9b"
           },
           "n": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 10,
+            "maximum": 4,
             "default": 1
           },
           "size": {
             "type": "string",
-            "enum": [
-              "256x256",
-              "512x512",
-              "1024x1024"
-            ],
+            "description": "Image size. Each model lists the sizes it accepts under sizes in GET /models",
             "default": "1024x1024"
           },
           "response_format": {
@@ -6737,9 +6770,6 @@
           },
           "b64_json": {
             "type": "string"
-          },
-          "revised_prompt": {
-            "type": "string"
           }
         }
       },
@@ -6752,7 +6782,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "example": "midjourney-video"
+            "description": "A model that lists /v1/videos/generations under endpoints in GET /models. None is available right now"
           },
           "prompt": {
             "type": "string",
@@ -6884,7 +6914,7 @@
         "properties": {
           "model": {
             "type": "string",
-            "example": "text-moderation-latest"
+            "example": "omni-moderation-latest"
           },
           "input": {
             "oneOf": [
@@ -7249,7 +7279,7 @@
                 "total_cost": 4.215,
                 "owned_by": "openai"
               },
-              "claude-sonnet-4-20250514": {
+              "claude-sonnet-4-6": {
                 "requests": 156,
                 "input_tokens": 89200,
                 "output_tokens": 45100,
@@ -7397,8 +7427,24 @@
           },
           "allocated_ammount": {
             "type": "number",
-            "description": "Allocated credit amount",
-            "minimum": 0
+            "description": "Credits the key may spend per period (see limit_type). Must be above 0",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "limit_type": {
+            "type": "string",
+            "description": "How often the used amount resets: every day, every Sunday, or the 1st of each month, always at 21:00 UTC",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "default": "daily"
+          },
+          "allow_payg": {
+            "type": "boolean",
+            "description": "Let the key use your permanent credits for what only pay-as-you-go unlocks: Pro models on the Free plan, and requests past your plan's limits",
+            "default": false
           },
           "model_whitelist": {
             "type": "array",
@@ -7460,13 +7506,29 @@
           "expires_at": {
             "type": "integer",
             "description": "Expiration timestamp in seconds (-1 for no expiration)",
-            "example": 1735689600
+            "example": -1
           },
           "allocated_ammount": {
             "type": "number",
-            "description": "Allocated credit amount",
+            "description": "Credits the key may spend per period (see limit_type). Must be above 0",
             "minimum": 0,
+            "maximum": 10000,
             "example": 10.0
+          },
+          "limit_type": {
+            "type": "string",
+            "description": "How often the used amount resets: every day, every Sunday, or the 1st of each month, always at 21:00 UTC",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "default": "daily"
+          },
+          "allow_payg": {
+            "type": "boolean",
+            "description": "Let the key use your permanent credits for what only pay-as-you-go unlocks: Pro models on the Free plan, and requests past your plan's limits",
+            "default": false
           },
           "model_whitelist": {
             "type": "array",
@@ -7476,7 +7538,7 @@
             "description": "List of allowed models (empty for all models)",
             "example": [
               "gpt-4o",
-              "claude-3-5-sonnet-20241022"
+              "claude-sonnet-4-6"
             ],
             "default": []
           },
@@ -7519,23 +7581,29 @@
           "expires_at": {
             "type": "integer",
             "description": "Expiration timestamp in seconds (-1 for no expiration)",
-            "example": 1735689600
+            "example": -1
           },
           "allocated_ammount": {
             "type": "number",
-            "description": "Allocated credit amount",
+            "description": "Credits the key may spend per period (see limit_type). Must be above 0",
             "minimum": 0,
+            "maximum": 10000,
             "example": 15.0
           },
           "limit_type": {
             "type": "string",
-            "description": "Spend window for the allocation",
+            "description": "How often the used amount resets: every day, every Sunday, or the 1st of each month, always at 21:00 UTC. Goes back to daily when left out",
             "enum": [
               "daily",
               "weekly",
               "monthly"
             ],
             "default": "daily"
+          },
+          "allow_payg": {
+            "type": "boolean",
+            "description": "Let the key use your permanent credits for what only pay-as-you-go unlocks: Pro models on the Free plan, and requests past your plan's limits. Unchanged when left out",
+            "default": false
           },
           "model_whitelist": {
             "type": "array",
@@ -7545,7 +7613,7 @@
             "description": "List of allowed models (empty for all models)",
             "example": [
               "gpt-4o",
-              "claude-3-5-sonnet-20241022"
+              "claude-sonnet-4-6"
             ],
             "default": []
           },
@@ -7581,19 +7649,17 @@
       "UserLogEntry": {
         "type": "object",
         "required": [
-          "key",
           "model",
           "route",
           "credits",
           "timestamp",
-          "status",
-          "ip"
+          "status"
         ],
         "properties": {
           "key": {
             "type": "string",
-            "description": "API key used for the request",
-            "example": "ek-abc123def456ghi789jkl012mno345pqr678stu901vwx234yz567"
+            "description": "API key used for the request, masked (first 6 and last 4 characters)",
+            "example": "ek-abc…z567"
           },
           "model": {
             "type": "string",
@@ -7617,18 +7683,13 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "success",
-              "cancelled",
-              "error"
-            ],
-            "description": "Status of the request",
+            "description": "success, cancelled, timeout, error, or an HTTP status such as 429",
             "example": "success"
           },
           "ip": {
             "type": "string",
             "description": "IP address of the request",
-            "example": "2001:ee0:d780:9820:9115:b97:7e06:bb5b"
+            "example": "203.0.113.42"
           },
           "input_tokens": {
             "type": "integer",
@@ -7639,13 +7700,58 @@
             "type": "integer",
             "description": "Number of output tokens (for text models)",
             "example": 340
+          },
+          "cache_read_tokens": {
+            "type": "integer",
+            "description": "Tokens read from the prompt cache (token routes)"
+          },
+          "cache_creation_tokens": {
+            "type": "integer",
+            "description": "Tokens written to the prompt cache (token routes)"
+          },
+          "country": {
+            "type": "string",
+            "description": "Two-letter country code, when known"
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "description": "Same as country, or null when not known"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Id of the provider that served the request"
+          },
+          "app": {
+            "type": "string",
+            "description": "Name of the app that sent the request, when it identifies itself"
+          },
+          "app_key": {
+            "type": "string",
+            "description": "Id of the app that sent the request"
+          },
+          "pricing": {
+            "type": "object",
+            "description": "The model's price at the time of the request"
+          },
+          "router_fee": {
+            "type": "number",
+            "description": "Auto Router fee, already included in credits"
+          },
+          "paid_from": {
+            "type": "object",
+            "description": "Credits taken from each balance: weekly, flex, permanent",
+            "additionalProperties": {
+              "type": "number"
+            }
           }
         }
       },
       "AudioSpeechRequest": {
         "type": "object",
         "required": [
-          "model"
+          "model",
+          "input"
         ],
         "properties": {
           "model": {
@@ -7655,14 +7761,13 @@
           },
           "input": {
             "type": "string",
-            "description": "The text to convert to speech (OpenAI models)",
+            "description": "The text to convert to speech (up to 4096 characters on OpenAI models)",
             "minLength": 1,
-            "maxLength": 4096,
             "example": "Hello, world! This is a text-to-speech example."
           },
           "voice": {
             "type": "string",
-            "description": "The voice to use for speech generation (OpenAI, Orpheus, PlayAI, ElevenLabs models)",
+            "description": "The voice to use for speech generation (required for OpenAI models)",
             "example": "alloy"
           },
           "response_format": {
@@ -7683,7 +7788,7 @@
             "minimum": 0.25,
             "maximum": 4.0,
             "default": 1.0,
-            "description": "The speed of the generated audio"
+            "description": "The speed of the generated audio, on models that support it"
           },
           "temperature": {
             "type": "number",
@@ -7700,41 +7805,6 @@
           "instructions": {
             "type": "string",
             "description": "Additional instructions to control voice generation (GPT-4o Mini TTS)"
-          },
-          "speaker_transcript": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "Speaker transcript for Dia model"
-          },
-          "cfg_filter_top_k": {
-            "type": "integer",
-            "minimum": 15,
-            "maximum": 50,
-            "description": "CFG filter top k value (Dia model)"
-          },
-          "cfg_scale": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 5,
-            "description": "CFG scale value (Dia model)"
-          },
-          "speech_rate": {
-            "type": "integer",
-            "minimum": -100,
-            "maximum": 100,
-            "default": 0,
-            "description": "Speech rate adjustment for Microsoft TTS (-100 to 100)"
-          },
-          "pitch_adjustment": {
-            "type": "integer",
-            "minimum": -100,
-            "maximum": 100,
-            "default": 0,
-            "description": "Pitch adjustment for Microsoft TTS (-100 to 100)"
-          },
-          "emotional_style": {
-            "type": "string",
-            "description": "Emotional style for Microsoft TTS (e.g., 'cheerful', 'sad', 'angry')"
           }
         }
       },

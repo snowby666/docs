@@ -4,7 +4,7 @@ openapi: 'POST /images/edits'
 description: 'Edit existing images using AI'
 ---
 
-Create variations or edits of existing images using AI models.
+Edit existing images using AI models.
 
 ## Edit Images
 
@@ -15,27 +15,23 @@ Create edited or extended versions of an existing image.
 ### Request Body
 
 <ParamField body="image" type="file" required>
-  The image to edit. Must be a valid PNG file, less than 4MB, and square.
-</ParamField>
-
-<ParamField body="mask" type="file">
-  Additional image whose fully transparent areas indicate where image should be edited. Must be a valid PNG file, less than 4MB, and have the same dimensions as image.
+  The image to edit: a PNG, JPEG, GIF or WebP file, up to 5 MB. Repeat the field to send up to 8 images. In a JSON body, send an image URL or a base64 data URI, or an array of them.
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
   A text description of the desired image(s)
 </ParamField>
 
-<ParamField body="model" type="string">
-  The model to use for image editing ("flux-1-kontext-pro", "flux-1-kontext-max", etc)
+<ParamField body="model" type="string" required>
+  The model to use for image editing (e.g., "flux-2-klein-9b", "seedream-5.5"). It must list `/v1/images/edits` under `endpoints` in [List Models](/api-reference/models).
 </ParamField>
 
 <ParamField body="n" type="integer">
-  Number of images to generate (1-10)
+  Number of images to generate (1-4, default 1)
 </ParamField>
 
 <ParamField body="size" type="string">
-  Size of the generated images ("256x256", "512x512", "1024x1024")
+  Size of the generated images, `1024x1024` by default. Each model lists the sizes it accepts under `sizes` in [List Models](/api-reference/models).
 </ParamField>
 
 <ParamField body="response_format" type="string">
@@ -53,6 +49,7 @@ Returns an array of image objects with URLs or base64-encoded images.
 ```javascript Node.js
 const formData = new FormData();
 formData.append('image', imageFile);
+formData.append('model', 'flux-2-klein-9b');
 formData.append('prompt', 'Add a blue sky to this image');
 formData.append('n', '1');
 formData.append('size', '1024x1024');
@@ -82,6 +79,7 @@ with open('image.png', 'rb') as image_file:
             'image': image_file
         },
         data={
+            'model': 'flux-2-klein-9b',
             'prompt': 'Add a blue sky to this image',
             'n': 1,
             'size': '1024x1024'
@@ -95,38 +93,10 @@ print(response.json())
 curl -X POST "https://api.electronhub.ai/v1/images/edits" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -F image="@image.png" \
+  -F model="flux-2-klein-9b" \
   -F prompt="Add a blue sky to this image" \
   -F n=1 \
   -F size="1024x1024"
 ```
 
 </CodeGroup>
-
-## Image Variations
-
-`POST /images/variations`
-
-Create variations of an existing image.
-
-### Request Body
-
-<ParamField body="image" type="file" required>
-  The image to use as the basis for the variation(s). Must be a valid PNG file, less than 4MB, and square.
-</ParamField>
-
-<ParamField body="model" type="string">
-  The model to use for generating variations ("flux-1-kontext-pro", "flux-1-kontext-max", etc)
-</ParamField>
-
-<ParamField body="n" type="integer">
-  Number of images to generate (1-10)
-</ParamField>
-
-<ParamField body="size" type="string">
-  Size of the generated images ("256x256", "512x512", "1024x1024")
-</ParamField>
-
-<ParamField body="response_format" type="string">
-  Format of the generated images ("url" or "b64_json")
-</ParamField> 
-

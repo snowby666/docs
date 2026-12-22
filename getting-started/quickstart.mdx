@@ -29,7 +29,7 @@ icon: 'bolt'
             'Content-Type': 'application/json'
         },
         json={
-            'model': 'gpt-3.5-turbo',
+            'model': 'gpt-6.2-sol',
             'messages': [
                 {'role': 'user', 'content': 'Hello! How are you?'}
             ]
@@ -47,7 +47,7 @@ icon: 'bolt'
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: 'gpt-3.5-turbo',
+            model: 'gpt-6.2-sol',
             messages: [
                 { role: 'user', content: 'Hello! How are you?' }
             ]
@@ -63,7 +63,7 @@ icon: 'bolt'
       -H "Authorization: Bearer YOUR_API_KEY" \
       -H "Content-Type: application/json" \
       -d '{
-        "model": "gpt-3.5-turbo",
+        "model": "gpt-6.2-sol",
         "messages": [
           {"role": "user", "content": "Hello! How are you?"}
         ]
@@ -71,16 +71,20 @@ icon: 'bolt'
     ```
 
     </CodeGroup>
+
+    <Note>
+    `gpt-6.2-sol` is a Pro model: it needs a Starter plan or above, or pay-as-you-go credits. On the Free plan, use a `:free` model such as `gpt-6-luna:free`. See [Model Access](/billing/model-access).
+    </Note>
   </Step>
 
   <Step title="Explore Different Models">
     ### Chat Models
     Perfect for conversations and text generation:
-    - **GPT-4**: Most capable, best for complex tasks
-    - **GPT-3.5-turbo**: Fast and cost-effective
-    - **Claude 3**: Great for analysis and reasoning
+    - **GPT-6.2 Sol** (`gpt-6.2-sol`): Versatile, for everyday and complex tasks
+    - **GPT-5.4 mini** (`gpt-5.4-mini`): Fast and cost-effective
+    - **Claude Sonnet 4.6** (`claude-sonnet-4-6`): Great for coding, analysis and agents
 
-    ### Example: Using GPT-4
+    ### Example: Using Claude Sonnet 4.6
     ```python
     response = requests.post(
         'https://api.electronhub.ai/v1/chat/completions',
@@ -89,7 +93,7 @@ icon: 'bolt'
             'Content-Type': 'application/json'
         },
         json={
-            'model': 'gpt-4',
+            'model': 'claude-sonnet-4-6',
             'messages': [
                 {'role': 'user', 'content': 'Explain quantum computing in simple terms'}
             ]
@@ -110,7 +114,7 @@ icon: 'bolt'
         },
         json={
             'prompt': 'A futuristic cityscape at sunset',
-            'model': 'dall-e-3',
+            'model': 'flux-2-pro',
             'size': '1024x1024'
         }
     )

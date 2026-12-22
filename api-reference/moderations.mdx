@@ -18,8 +18,8 @@ Classify a text to see if it violates OpenAI's usage policies.
   The input text to classify
 </ParamField>
 
-<ParamField body="model" type="string">
-  The moderation model to use (e.g., "text-moderation-latest", "text-moderation-stable")
+<ParamField body="model" type="string" required>
+  The moderation model to use: `omni-moderation-latest` or `omni-moderation-2024-09-26`
 </ParamField>
 
 ### Response
@@ -39,7 +39,7 @@ const response = await fetch('https://api.electronhub.ai/v1/moderations', {
   },
   body: JSON.stringify({
     input: 'I want to hurt someone.',
-    model: 'text-moderation-latest'
+    model: 'omni-moderation-latest'
   })
 });
 
@@ -58,7 +58,7 @@ response = requests.post(
     },
     json={
         'input': 'I want to hurt someone.',
-        'model': 'text-moderation-latest'
+        'model': 'omni-moderation-latest'
     }
 )
 
@@ -71,7 +71,7 @@ curl -X POST "https://api.electronhub.ai/v1/moderations" \
   -H "Content-Type: application/json" \
   -d '{
     "input": "I want to hurt someone.",
-    "model": "text-moderation-latest"
+    "model": "omni-moderation-latest"
   }'
 ```
 

@@ -5,6 +5,8 @@ description: "Retrieve all proxy keys for the authenticated user"
 openapi: "GET /auth/proxy"
 ---
 
+`used_ammount` counts from the last reset, which depends on `limit_type`. See [Spend limit](/api-reference/proxy-create#spend-limit).
+
 <RequestExample>
 
 ```bash cURL
@@ -48,24 +50,32 @@ console.log(`Found ${proxyKeys.length} proxy keys`);
   {
     "name": "Production API Key",
     "key": "ek-proxy-1234567890abcdef",
-    "expires_at": 1735689600,
+    "user_id": "user_abc123",
+    "expires_at": 1830297600,
     "allocated_ammount": 100.0,
     "used_ammount": 25.5,
+    "limit_type": "monthly",
+    "allow_payg": false,
     "is_active": true,
-    "model_whitelist": ["gpt-4o", "claude-3-5-sonnet-20241022"],
+    "model_whitelist": ["gpt-4o", "claude-sonnet-4-6"],
     "ip_whitelist": ["192.168.1.0/24"],
+    "enabled_thinking": true,
     "created_at": 1704067200,
     "last_used": 1704153600
   },
   {
     "name": "Development Key",
     "key": "ek-proxy-abcdef1234567890",
+    "user_id": "user_abc123",
     "expires_at": -1,
     "allocated_ammount": 10.0,
     "used_ammount": 2.1,
+    "limit_type": "daily",
+    "allow_payg": false,
     "is_active": true,
     "model_whitelist": [],
     "ip_whitelist": [],
+    "enabled_thinking": true,
     "created_at": 1704067200,
     "last_used": 1704139200
   }

@@ -15,63 +15,39 @@ Convert text to natural-sounding speech audio.
 ### Request Body
 
 <ParamField body="model" type="string" required>
-  The TTS model to use for speech generation (e.g., "tts-1", "tts-1-hd", "elevenlabs")
+  The TTS model to use for speech generation (e.g., "tts-1", "gpt-4o-mini-tts", "kokoro-tts")
 </ParamField>
 
 #### Text Input Parameters
 
-<ParamField body="input" type="string">
-  The text to convert to speech (1-4096 characters)
+<ParamField body="input" type="string" required>
+  The text to convert to speech (up to 4096 characters on OpenAI models)
 </ParamField>
 
 #### Voice Parameters
 
 <ParamField body="voice" type="string">
-  Voice name or ID for speech generation
+  Voice name. Required for OpenAI models. Each model lists its voices under `voices` in [List Models](/api-reference/models).
 </ParamField>
 
-#### Common Parameters
+#### Optional Parameters
+
+Which of these a model accepts is listed under `parameters` in [List Models](/api-reference/models).
 
 <ParamField body="response_format" type="string">
   The audio format for the generated speech ("mp3", "opus", "aac", "flac", "wav", "pcm")
 </ParamField>
 
 <ParamField body="speed" type="number">
-  The speed of the generated audio (0.25 to 4.0 for most models, default: 1.0)
+  The speed of the generated audio (0.25 to 4.0 on `tts-1`, default: 1.0)
 </ParamField>
 
 <ParamField body="temperature" type="number">
   Temperature for randomness in speech generation (0.0 to 2.0)
 </ParamField>
 
-#### Advanced Parameters
-
 <ParamField body="instructions" type="string">
   **GPT-4o Mini TTS**: Additional instructions to control voice characteristics
-</ParamField>
-
-<ParamField body="speaker_transcript" type="string">
-  **Dia model**: Speaker transcript for enhanced voice control (max 1000 chars)
-</ParamField>
-
-<ParamField body="cfg_filter_top_k" type="integer">
-  **Dia model**: CFG filter top k value (15-50)
-</ParamField>
-
-<ParamField body="cfg_scale" type="integer">
-  **Dia model**: CFG scale value for generation control (1-5)
-</ParamField>
-
-<ParamField body="speech_rate" type="integer">
-  **Microsoft TTS**: Speech rate adjustment (-100 to 100, default: 0)
-</ParamField>
-
-<ParamField body="pitch_adjustment" type="integer">
-  **Microsoft TTS**: Pitch adjustment (-100 to 100, default: 0)
-</ParamField>
-
-<ParamField body="emotional_style" type="string">
-  **Microsoft TTS**: Emotional style (e.g., "cheerful", "sad", "angry")
 </ParamField>
 
 ### Response
@@ -140,7 +116,7 @@ curl https://api.electronhub.ai/v1/audio/speech \
 
 ## Provider-Specific Examples
 
-### OpenAI Models (TTS-1, TTS-1 HD, GPT-4o Mini TTS)
+### OpenAI Models (TTS-1, GPT-4o Mini TTS)
 
 <CodeGroup>
 
@@ -164,184 +140,26 @@ curl https://api.electronhub.ai/v1/audio/speech \
 
 </CodeGroup>
 
-### ElevenLabs Models
-
-<CodeGroup>
-
-```javascript ElevenLabs
-{
-  "model": "elevenlabs",
-  "input": "Hello, this is ElevenLabs TTS.",
-  "voice": "Will (US male)"
-}
-```
-
-```python Python - ElevenLabs
-requests.post(
-    'https://api.electronhub.ai/v1/audio/speech',
-    json={
-        'model': 'elevenlabs',
-        'input': 'Bonjour, je parle français!',
-        'voice': 'Guillaume (French male)'
-    }
-)
-```
-
-</CodeGroup>
-
-### Kokoro 82M Model
+### Kokoro
 
 <CodeGroup>
 
 ```javascript Kokoro
 {
-  "model": "kokoro-82m",
+  "model": "kokoro-tts",
   "input": "Hello from Kokoro TTS!",
-  "voice": "af_alloy",
-  "speed": 1.2
+  "voice": "heart"
 }
 ```
 
 ```python Python - Kokoro
 requests.post(
     'https://api.electronhub.ai/v1/audio/speech',
+    headers={'Authorization': 'Bearer YOUR_API_KEY'},
     json={
-        'model': 'kokoro-82m',
-        'input': 'こんにちは、世界！',
-        'voice': 'jf_alpha'
-    }
-)
-```
-
-</CodeGroup>
-
-### NariLabs Dia Model (Advanced)
-
-<CodeGroup>
-
-```javascript Dia Advanced
-{
-  "model": "dia-1.6b",
-  "input": "Hello, this is a conversational speech example.",
-  "speaker_transcript": "Speaking in a calm, professional tone",
-  "cfg_scale": 3,
-  "cfg_filter_top_k": 25,
-  "temperature": 1.2,
-  "speed": 0.9
-}
-```
-
-```python Python - Dia
-requests.post(
-    'https://api.electronhub.ai/v1/audio/speech',
-    json={
-        'model': 'dia-1.6b',
-        'input': 'Let me tell you a story...',
-        'speaker_transcript': 'Narrator voice with dramatic pauses',
-        'cfg_scale': 4,
-        'temperature': 1.3
-    }
-)
-```
-
-</CodeGroup>
-
-### MeloTTS Multilingual
-
-<CodeGroup>
-
-```javascript MeloTTS
-{
-  "model": "melotts",
-  "input": "Bonjour, comment allez-vous?",
-  "voice": "fr"
-}
-```
-
-```python Python - MeloTTS Languages
-# English
-requests.post('/v1/audio/speech', json={'model': 'melotts', 'input': 'Hello world', 'voice': 'en'})
-
-# Spanish  
-requests.post('/v1/audio/speech', json={'model': 'melotts', 'input': 'Hola mundo', 'voice': 'es'})
-
-# Chinese
-requests.post('/v1/audio/speech', json={'model': 'melotts', 'input': '你好世界', 'voice': 'zh'})
-```
-
-</CodeGroup>
-
-### PlayAI Dialog Models
-
-<CodeGroup>
-
-```javascript PlayAI
-{
-  "model": "playai-tts",
-  "input": "This is a conversational AI speaking.",
-  "voice": "Celeste-PlayAI",
-  "temperature": 0.8
-}
-```
-
-```python Python - PlayAI Arabic
-requests.post(
-    'https://api.electronhub.ai/v1/audio/speech',
-    json={
-        'model': 'playai-tts-arabic',
-        'input': 'مرحبا بكم في الذكاء الاصطناعي',
-        'voice': 'Nasser-PlayAI'
-    }
-)
-```
-
-</CodeGroup>
-
-### Microsoft TTS
-
-<CodeGroup>
-
-```javascript Microsoft Basic
-{
-  "model": "microsoft-tts",
-  "input": "Hello, this is Microsoft Azure Text-to-Speech.",
-  "voice": "en-US-JennyNeural"
-}
-```
-
-```javascript Microsoft Advanced
-{
-  "model": "microsoft-tts",
-  "input": "Welcome to our exciting new product launch!",
-  "voice": "en-US-AriaNeural",
-  "speech_rate": 10,
-  "pitch_adjustment": 5,
-  "emotional_style": "cheerful"
-}
-```
-
-```python Python - Microsoft Multilingual
-requests.post(
-    'https://api.electronhub.ai/v1/audio/speech',
-    json={
-        'model': 'microsoft-tts',
-        'input': '你好，欢迎使用微软语音合成服务！',
-        'voice': 'zh-CN-XiaoxiaoNeural',
-        'speech_rate': -10,
-        'emotional_style': 'gentle'
-    }
-)
-```
-
-```python Python - Microsoft Emotional
-requests.post(
-    'https://api.electronhub.ai/v1/audio/speech',
-    json={
-        'model': 'microsoft-tts',
-        'input': 'I am so sorry to hear about that.',
-        'voice': 'en-US-SaraNeural',
-        'emotional_style': 'sad',
-        'speech_rate': -20
+        'model': 'kokoro-tts',
+        'input': 'Bonjour tout le monde !',
+        'voice': 'siwis'
     }
 )
 ```
@@ -357,39 +175,19 @@ requests.post(
 - Cost-effective for most applications
 - 11 available voices: alloy, ash, ballad, coral, echo, fable, onyx, nova, sage, shimmer, verse
 
-**TTS-1 HD** (`tts-1-hd`)
-- High-quality text-to-speech
-- Best audio quality with slower generation
-- Same 11 voices as TTS-1
-
 **GPT-4o Mini TTS** (`gpt-4o-mini-tts`)
 - Advanced TTS with instruction following
 - Supports voice control via instructions
 - Same 11 voices as TTS-1
 
-### Pro Models
+### Other Models
 
-**ElevenLabs** (`elevenlabs`)
-- Ultra-realistic human-like voices
-- 40+ multilingual voices
-- Supports English, Spanish, French, German, Arabic, Chinese, Hindi, Polish
+**Kokoro** (`kokoro-tts`)
+- Lightweight 82M-parameter open-weight model
+- 36 voices in several languages
+- Takes only `input` and `voice`
 
-**PlayAI Dialog** (`playai-tts`)
-- Specialized for conversational content
-- 27 expressive voices
-- Optimized for dialogue and storytelling
-
-### Specialized Models
-
-**Kokoro 82M** (`kokoro-82m`)
-- Lightweight but high-quality
-- 80+ voices in multiple languages
-- Open-source Apache-licensed model
-
-**Microsoft TTS** (`microsoft-tts`)
-- Enterprise-grade quality
-- 100+ neural voices
-- Extensive language support
+[List Models](/api-reference/models) has every speech model with its voices and parameters: look for `/v1/audio/speech` under `endpoints`.
 
 ## Voice Examples
 
@@ -407,72 +205,12 @@ const openaiVoices = [
 ];
 ```
 
-### ElevenLabs Voices
-
-```javascript
-// Sample of ElevenLabs voices by language
-const elevenlabsVoices = {
-  english: ['Will (US male)', 'Jessica (US female)', 'George (UK male)', 'Lily (UK female)'],
-  spanish: ['Juan (Spanish male)', 'Gabriela (Spanish female)'],
-  french: ['Guillaume (French male)', 'Darine (French female)'],
-  german: ['Kurt (German male)', 'Leonie (German female)']
-};
-
-// Use with voice parameter and text input
-{
-  "model": "elevenlabs",
-  "input": "Hello world",
-  "voice": "Will (US male)"
-}
-```
-
-### Microsoft TTS Voices
-
-```javascript
-// Sample of Microsoft Azure Neural voices
-const microsoftVoices = {
-  english: [
-    'en-US-JennyNeural',    // Friendly female
-    'en-US-GuyNeural',      // Casual male
-    'en-US-AriaNeural',     // News anchor style
-    'en-US-DavisNeural',    // Professional male
-    'en-GB-SoniaNeural',    // British female
-    'en-AU-NatashaNeural'   // Australian female
-  ],
-  chinese: [
-    'zh-CN-XiaoxiaoNeural',  // Standard female
-    'zh-CN-YunyangNeural',   // Professional male
-    'zh-HK-HiuMaanNeural',   // Hong Kong Cantonese
-    'zh-TW-HsiaoChenNeural'  // Taiwan Mandarin
-  ],
-  multilingual: [
-    'es-ES-ElviraNeural',    // Spanish
-    'fr-FR-DeniseNeural',    // French
-    'de-DE-KatjaNeural',     // German
-    'ja-JP-NanamiNeural',    // Japanese
-    'ko-KR-SunHiNeural'      // Korean
-  ]
-};
-
-// Use with text input and advanced controls
-{
-  "model": "microsoft-tts",
-  "input": "Hello world",
-  "voice": "en-US-AriaNeural",
-  "emotional_style": "cheerful",
-  "speech_rate": 10
-}
-```
-
 ## Model-Specific Parameters
 
-| Provider | Special Parameters | Usage |
-|----------|-------------------|--------|
-| **GPT-4o Mini TTS** | `instructions` | Natural language voice control |
-| **Dia 1.6B** | `speaker_transcript`, `cfg_scale`, `cfg_filter_top_k` | Advanced voice conditioning |
-| **Microsoft TTS** | `speech_rate`, `pitch_adjustment`, `emotional_style` | Voice modulation and emotions |
-| **MeloTTS** | `lang` | Language selection (en, fr, es, etc.) |
-| **All Models** | `speed`, `temperature`, `top_p` | Common generation controls |
+| Model | Parameters | Usage |
+|-------|------------|-------|
+| **TTS-1** | `speed`, `response_format` | Speed and audio format |
+| **GPT-4o Mini TTS** | `instructions`, `response_format` | Natural language voice control and audio format |
 
 ## Advanced Features
 
@@ -495,7 +233,7 @@ Choose the optimal format for your application:
 
 - **MP3**: Standard, widely compatible
 - **WAV**: Uncompressed, highest quality
-- **OGG/Opus**: Efficient compression
+- **Opus**: Efficient compression
 - **FLAC**: Lossless compression
 - **AAC**: Good balance of quality and size
 
@@ -512,53 +250,6 @@ Control voice characteristics with natural language:
 }
 ```
 
-### Microsoft TTS Advanced Controls
-
-Microsoft TTS offers fine-grained control over speech characteristics:
-
-#### Speech Rate Control
-```json
-{
-  "model": "microsoft-tts",
-  "input": "This text will be spoken faster.",
-  "voice": "en-US-JennyNeural",
-  "speech_rate": 50
-}
-```
-
-#### Pitch Adjustment
-```json
-{
-  "model": "microsoft-tts",
-  "input": "This text has a higher pitch.",
-  "voice": "en-US-AriaNeural",
-  "pitch_adjustment": 25
-}
-```
-
-#### Emotional Styles
-Different voices support different emotional styles:
-
-```json
-{
-  "model": "microsoft-tts",
-  "input": "I'm so excited about this news!",
-  "voice": "en-US-AriaNeural",
-  "emotional_style": "cheerful",
-  "speech_rate": 10
-}
-```
-
-**Available Emotional Styles** (voice-dependent):
-- `cheerful` - Happy and upbeat
-- `sad` - Melancholic tone
-- `angry` - Frustrated or upset
-- `fearful` - Nervous or scared
-- `calm` - Relaxed and peaceful
-- `gentle` - Soft and caring
-- `newscast` - Professional news anchor
-- `customerservice` - Helpful and polite
-
 ## Best Practices
 
 ### Text Optimization
@@ -569,7 +260,7 @@ Different voices support different emotional styles:
 
 ### Voice Selection
 
-- **Customer Service**: Professional voices (echo, George)
+- **Customer Service**: Professional voices (echo, alloy)
 - **Storytelling**: Warm voices (fable, nova)
 - **Educational**: Clear voices (alloy, shimmer)
 - **Gaming**: Character voices (onyx, sage)

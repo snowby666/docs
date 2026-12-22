@@ -83,7 +83,7 @@ When you encounter rate limits, you'll receive different error codes depending o
 ```json
 {
   "error": {
-    "message": "IP address limit reached. Maximum 3 API keys for IP 192.168.1.1. Please upgrade to a paid plan to bypass this limit.",
+    "message": "IP address limit reached. Maximum 3 accounts for IP 192.168.1.1. Please upgrade to a paid plan to bypass this limit.",
     "type": "error",
     "param": null,
     "code": 403
@@ -125,7 +125,7 @@ When you encounter rate limits, you'll receive different error codes depending o
 | Concurrent slots | 2 | 6 |
 | Slow-lane slots | 1 | 2 |
 
-Every request start counts once toward RPM (`X-RateLimit-*` on responses). `glm-5.3:dev` (Heavy) holds **3** slots — Turbo-only; Lite and demoted caps refuse it with `403` `model_slots_exceeded`. Soft daily/weekly headroom, slow-lane pacing, low-interactivity mode, and the concurrency pause are documented on [Coding Plan → Limits](/billing/coding-plan#limits).
+Every request start counts once toward RPM (`X-RateLimit-*` on responses). The Heavy models `glm-5.3:dev` and `glm-5.4:dev` hold **3** slots and run on Turbo only; Lite and demoted caps refuse them with `403` `model_slots_exceeded`. Soft daily/weekly headroom, slow-lane pacing, low-interactivity mode, and the concurrency pause are documented on [Coding Plan → Limits](/billing/coding-plan#limits).
 
 ## Special Model Limits
 
@@ -147,15 +147,10 @@ Google experimental/preview/image models have daily usage limits that reset at 2
 
 <Info>
 **Experimental/Preview/Image models** include models with `-exp`, `-preview`, or `-image` in their names, such as:
-- `gemini-1.5-flash-exp`
-- `gemini-2.0-flash-exp` 
-- `gemini-2.0-flash-thinking-exp-1219`
-- `gemini-2.5-flash-preview-05-20`
-- `gemini-2.5-pro-preview-05-06`
-- `gemini-2.5-flash-image`
-- `gemini-3-pro-image-preview`
+- `gemini-3-flash-preview`
+- `gemini-3.1-pro-preview`
 
-Regular Google models (like `gemini-1.5-flash`, `gemini-1.5-pro`, `gemma-3-27b-it`) are **not** subject to these daily limits.
+Regular Google models (like `gemini-3.8-flash`, `gemini-3.5-flash`, `gemma-3-27b-it`) are **not** subject to these daily limits.
 </Info>
 
 ### Anthropic Models (Daily + Monthly Limits)
@@ -215,47 +210,41 @@ OpenAI models have a **monthly token budget** that caps total input + output tok
 - **Reset Time**: 21:00 UTC on the 1st of each month
 - **Applies to**: Combined input + output tokens across all OpenAI models
 
-### Midjourney Models (Daily Limits)
-
-Midjourney image generation has a separate daily limit:
-
-- **Daily Limit**: 50 requests per day
-- **Reset Time**: 21:00 UTC
-- **Applies to**: All Midjourney image generation endpoints
-
 ### Implementing Retry Logic
+
+A plan rate limit error says how long to wait: `Try again in N seconds`, up to the full 180-second cooldown. Read that number and wait it out. Retrying sooner fails again. A `429` without that text is a different limit, such as a daily or monthly one, so the samples below raise it instead of retrying.
+
+The OpenAI SDKs retry a `429` on their own within a few seconds, which is too soon. The samples turn that off.
 
 <CodeGroup>
 
 ```python Python Retry Logic
+import re
 import time
-import random
 from openai import OpenAI, RateLimitError
 
 client = OpenAI(
     base_url="https://api.electronhub.ai/v1",
-    api_key="ek-your-api-key"
+    api_key="ek-your-api-key",
+    max_retries=0
 )
 
 def make_request_with_retry(max_retries=3):
     for attempt in range(max_retries):
         try:
-            response = client.chat.completions.create(
+            return client.chat.completions.create(
                 model="gpt-4o",
                 messages=[{"role": "user", "content": "Hello!"}]
             )
-            return response
-            
-        except RateLimitError:
-            if attempt < max_retries - 1:
-                # Exponential backoff with jitter
-                wait_time = (2 ** attempt) + random.uniform(0, 1)
-                print(f"Rate limited. Waiting {wait_time:.2f} seconds...")
-                time.sleep(wait_time)
-            else:
+
+        except RateLimitError as error:
+            match = re.search(r"Try again in (\d+) seconds", str(error))
+            if match is None or attempt == max_retries - 1:
                 raise
-    
-    return None
+
+            wait_time = int(match.group(1)) + 1
+            print(f"Rate limited. Waiting {wait_time} seconds...")
+            time.sleep(wait_time)
 
 # Usage
 response = make_request_with_retry()
@@ -267,27 +256,28 @@ import { OpenAI } from 'openai';
 
 const client = new OpenAI({
     baseURL: 'https://api.electronhub.ai/v1',
-    apiKey: 'ek-your-api-key'
+    apiKey: 'ek-your-api-key',
+    maxRetries: 0
 });
 
 async function makeRequestWithRetry(maxRetries = 3) {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
-            const response = await client.chat.completions.create({
+            return await client.chat.completions.create({
                 model: 'gpt-4o',
                 messages: [{ role: 'user', content: 'Hello!' }]
             });
-            return response;
-            
+
         } catch (error) {
-            if (error.status === 429 && attempt < maxRetries - 1) {
-                // Exponential backoff with jitter
-                const waitTime = (2 ** attempt + Math.random()) * 1000;
-                console.log(`Rate limited. Waiting ${waitTime/1000:.2f} seconds...`);
-                await new Promise(resolve => setTimeout(resolve, waitTime));
-            } else {
+            const match = error.status === 429
+                && /Try again in (\d+) seconds/.exec(error.message);
+            if (!match || attempt === maxRetries - 1) {
                 throw error;
             }
+
+            const waitSeconds = Number(match[1]) + 1;
+            console.log(`Rate limited. Waiting ${waitSeconds} seconds...`);
+            await new Promise(resolve => setTimeout(resolve, waitSeconds * 1000));
         }
     }
 }
@@ -421,10 +411,10 @@ response = client.chat.completions.create(
 
 Choose the right model for your task:
 
-- **GPT-3.5-turbo**: Fast and cost-effective for simple tasks
-- **GPT-4o**: Best for complex reasoning and analysis
-- **Claude-3-haiku**: Fastest for quick responses
-- **Claude-3-5-sonnet**: Balanced performance and capability
+- **GPT-5.4 mini** (`gpt-5.4-mini`): Fast and cost-effective for simple tasks
+- **GPT-6.2 Sol** (`gpt-6.2-sol`): Complex reasoning and analysis
+- **Claude Haiku 5.5** (`claude-haiku-5-5`): Quick responses
+- **Claude Sonnet 4.6** (`claude-sonnet-4-6`): Balanced performance and capability
 
 ### 3. Request Optimization
 

@@ -7,6 +7,10 @@ openapi: "POST /auth/proxy/update"
 
 Identify the key with body field proxy_key. Legacy POST /v1/auth/proxy/update/{proxy_key} still works but is discouraged.
 
+An update replaces the key's settings. `limit_type`, `model_whitelist` and `ip_whitelist` go back to their defaults (`daily`, unrestricted) when you leave them out, so send the ones you want to keep. `allow_payg` changes only when you send it. See [Spend limit](/api-reference/proxy-create#spend-limit) for what `limit_type` and `allow_payg` do.
+
+`expires_at` is a Unix timestamp in the future, or `-1` for no expiry.
+
 <RequestExample>
 
 ```bash cURL
@@ -16,9 +20,11 @@ curl https://api.electronhub.ai/v1/auth/proxy/update \
   -d '{
     "proxy_key": "ek-proxy-1234567890abcdef",
     "name": "Updated Production Key",
-    "expires_at": 1767225600,
+    "expires_at": -1,
     "allocated_ammount": 150.0,
-    "model_whitelist": ["gpt-4o", "claude-3-5-sonnet-20241022", "dall-e-3"],
+    "limit_type": "monthly",
+    "allow_payg": false,
+    "model_whitelist": ["gpt-4o", "claude-sonnet-4-6", "flux-2-pro"],
     "ip_whitelist": ["192.168.1.0/24"]
   }'
 ```
@@ -40,7 +46,9 @@ response = httpx.post(
         "name": "Updated Production Key",
         "expires_at": expires_at,
         "allocated_ammount": 150.0,
-        "model_whitelist": ["gpt-4o", "claude-3-5-sonnet-20241022", "dall-e-3"],
+        "limit_type": "monthly",
+        "allow_payg": False,
+        "model_whitelist": ["gpt-4o", "claude-sonnet-4-6", "flux-2-pro"],
         "ip_whitelist": ["192.168.1.0/24"],
     },
 )
@@ -63,7 +71,9 @@ const response = await fetch('https://api.electronhub.ai/v1/auth/proxy/update', 
     name: 'Updated Production Key',
     expires_at: expiresAt,
     allocated_ammount: 150.0,
-    model_whitelist: ['gpt-4o', 'claude-3-5-sonnet-20241022', 'dall-e-3'],
+    limit_type: 'monthly',
+    allow_payg: false,
+    model_whitelist: ['gpt-4o', 'claude-sonnet-4-6', 'flux-2-pro'],
     ip_whitelist: ['192.168.1.0/24'],
   }),
 });
@@ -84,7 +94,12 @@ console.log(`Update result: ${result.message}`);
 
 ```json Error Response
 {
-  "detail": "Allocated ammount cannot exceed your daily limit of 100"
+  "error": {
+    "message": "Allocated amount cannot exceed $10000",
+    "type": "error",
+    "param": null,
+    "code": 400
+  }
 }
 ```
 

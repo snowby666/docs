@@ -69,7 +69,7 @@ Reserve cache breakpoints for large, static content like character cards, CSV da
 
 ```javascript JavaScript
 const message = await anthropic.messages.create({
-  model: 'claude-sonnet-4-5-20250929',
+  model: 'claude-sonnet-4-6',
   max_tokens: 1000,
   messages: [
     {
@@ -98,7 +98,7 @@ const message = await anthropic.messages.create({
 
 ```python Python
 message = client.messages.create(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-sonnet-4-6",
     max_tokens=1000,
     messages=[
         {
@@ -130,7 +130,7 @@ curl -X POST "https://api.electronhub.ai/v1/messages" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-5-20250929",
+    "model": "claude-sonnet-4-6",
     "max_tokens": 1000,
     "messages": [
       {
@@ -158,7 +158,7 @@ const response = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'claude-sonnet-4-5-20250929',
+    model: 'claude-sonnet-4-6',
     messages: [
       {
         role: 'user',
@@ -188,7 +188,7 @@ response = requests.post(
         'Content-Type': 'application/json'
     },
     json={
-        'model': 'claude-sonnet-4-5-20250929',
+        'model': 'claude-sonnet-4-6',
         'messages': [
             {
                 'role': 'user',
@@ -213,7 +213,7 @@ curl -X POST "https://api.electronhub.ai/v1/chat/completions" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-5-20250929",
+    "model": "claude-sonnet-4-6",
     "messages": [
       {
         "role": "user",
@@ -242,7 +242,7 @@ curl -X POST "https://api.electronhub.ai/v1/chat/completions" \
 
 ```javascript JavaScript
 const message = await anthropic.messages.create({
-  model: 'claude-sonnet-4-5-20250929',
+  model: 'claude-sonnet-4-6',
   max_tokens: 1000,
   messages: [
     {
@@ -259,7 +259,7 @@ const message = await anthropic.messages.create({
 
 ```python Python
 message = client.messages.create(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-sonnet-4-6",
     max_tokens=1000,
     messages=[{
         "role": "user",
@@ -286,7 +286,7 @@ const response = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'claude-sonnet-4-5-20250929',
+    model: 'claude-sonnet-4-6',
     messages: [
       {
         role: 'user',
@@ -315,7 +315,7 @@ response = requests.post(
         'Content-Type': 'application/json'
     },
     json={
-        'model': 'claude-sonnet-4-5-20250929',
+        'model': 'claude-sonnet-4-6',
         'messages': [
             {
                 'role': 'user',
@@ -346,10 +346,6 @@ response = requests.post(
 
 <ParamField body="cache_control.ttl" type="string">
   Time-to-live. Optional, defaults to 5 minutes. Format: `"5m"` or `"1h"`.
-  
-  <Note>
-  Some models like `claude-3-7-sonnet-20250219` do not support TTL in system messages. TTL is automatically stripped for these models.
-  </Note>
 </ParamField>
 
 ### OpenAI Format (`/v1/chat/completions`)
@@ -380,7 +376,7 @@ Specify cache duration with the `ttl` parameter:
 
 ```javascript JavaScript
 const message = await anthropic.messages.create({
-  model: 'claude-sonnet-4-5-20250929',
+  model: 'claude-sonnet-4-6',
   max_tokens: 1000,
   messages: [
     {
@@ -410,7 +406,7 @@ const message = await anthropic.messages.create({
 
 ```python Python
 message = client.messages.create(
-    model="claude-sonnet-4-5-20250929",
+    model="claude-sonnet-4-6",
     max_tokens=1000,
     messages=[
         {
@@ -437,7 +433,7 @@ curl -X POST "https://api.electronhub.ai/v1/messages" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-5-20250929",
+    "model": "claude-sonnet-4-6",
     "max_tokens": 1000,
     "messages": [
       {
@@ -469,7 +465,7 @@ const response = await fetch('https://api.electronhub.ai/v1/chat/completions', {
     'Content-Type': 'application/json'
   },
   body: JSON.stringify({
-    model: 'claude-sonnet-4-5-20250929',
+    model: 'claude-sonnet-4-6',
     messages: [
       {
         role: 'user',
@@ -499,7 +495,7 @@ response = requests.post(
         'Content-Type': 'application/json'
     },
     json={
-        'model': 'claude-sonnet-4-5-20250929',
+        'model': 'claude-sonnet-4-6',
         'messages': [
             {
                 'role': 'user',
@@ -524,7 +520,7 @@ curl -X POST "https://api.electronhub.ai/v1/chat/completions" \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "claude-sonnet-4-5-20250929",
+    "model": "claude-sonnet-4-6",
     "messages": [
       {
         "role": "user",

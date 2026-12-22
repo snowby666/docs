@@ -48,13 +48,13 @@ const gptResponse = await openai.chat.completions.create({
 
 // Anthropic models through OpenAI format
 const claudeResponse = await openai.chat.completions.create({
-  model: "claude-3-5-sonnet-20241022",
+  model: "claude-sonnet-4-6",
   messages: [{ role: "user", content: "Write a poem about AI" }],
 });
 
 // Google models
 const geminiResponse = await openai.chat.completions.create({
-  model: "gemini-pro",
+  model: "gemini-3.8-flash",
   messages: [{ role: "user", content: "Summarize the news" }],
 });
 ```
@@ -63,7 +63,7 @@ const geminiResponse = await openai.chat.completions.create({
 
 ```javascript
 const image = await openai.images.generate({
-  model: "dall-e-3",
+  model: "flux-2-pro",
   prompt: "A futuristic city skyline at sunset",
   n: 1,
   size: "1024x1024",
@@ -303,11 +303,11 @@ Electron Hub provides access to models from multiple providers:
 ```javascript
 // Access different model families
 const models = {
-  openai: ['gpt-4o', 'gpt-4', 'gpt-3.5-turbo'],
-  anthropic: ['claude-3-5-sonnet-20241022', 'claude-3-opus-20240229'],
-  google: ['gemini-pro', 'gemini-pro-vision'],
-  meta: ['llama-2-70b-chat', 'llama-2-13b-chat'],
-  mistral: ['mistral-large', 'mistral-medium'],
+  openai: ['gpt-4o', 'gpt-5.4-mini', 'gpt-6.2-sol'],
+  anthropic: ['claude-sonnet-4-6', 'claude-opus-5-5'],
+  google: ['gemini-3.8-flash', 'gemini-3.1-pro-preview'],
+  meta: ['llama-3.3-70b-instruct', 'llama-4-scout-17b-16e-instruct'],
+  mistral: ['mistral-large-4', 'mistral-medium'],
 };
 
 // Use any model with the same interface
@@ -316,7 +316,7 @@ for (const [provider, modelList] of Object.entries(models)) {
     const response = await openai.chat.completions.create({
       model: model,
       messages: [{ role: "user", content: "Hello!" }],
-      max_tokens: 10
+      max_tokens: 1000
     });
     console.log(`${model}: ${response.choices[0].message.content}`);
   }

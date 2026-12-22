@@ -63,7 +63,7 @@ Sets the reasoning effort, like `reasoning_effort` in the body. `model@high` is 
 ### `:reasoning-exclude`
 
 ```json
-{ "model": "deepseek-r1:reasoning-exclude" }
+{ "model": "deepseek-v4-pro-thinking:reasoning-exclude" }
 ```
 
 Hides reasoning text from the response. You still pay for the reasoning tokens. See [Chat Completions](/api-reference/chat/completions#disabling-reasoning-output).
@@ -110,4 +110,4 @@ Variants are not accepted on `auto` (`auto:nitro` returns `400`). The [Auto Rout
 
 ## In-chat image generation
 
-On `/v1/chat/completions`, `@<image-model>` after the model id generates an image inside the chat reply, for example `gpt-5.1@flux-2`. This is not a routing variant. See [In-chat Image Generation](/guides/in-chat-image-generation).
+On `/v1/chat/completions`, `@<image-model>` after the model id generates an image inside the chat reply, for example `gpt-5.1@flux-2-pro`. This is not a routing variant. See [In-chat Image Generation](/guides/in-chat-image-generation).

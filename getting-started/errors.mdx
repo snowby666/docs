@@ -15,11 +15,16 @@ The Electron Hub API uses standard HTTP status codes to indicate the success or 
 | **200** | OK | Request successful |
 | **400** | Bad Request | Invalid request format or parameters |
 | **401** | Unauthorized | Invalid or missing API key |
+| **402** | Payment Required | Not enough credits or Neutrinos, a proxy key over its allocation, or a model your plan does not include |
 | **403** | Forbidden | API key lacks required permissions |
 | **404** | Not Found | Endpoint or resource not found |
+| **413** | Content Too Large | Request body or audio file is over the size limit |
 | **429** | Too Many Requests | Rate limit exceeded |
 | **500** | Internal Server Error | Server-side error |
+| **502** | Bad Gateway | The model's provider failed to answer. Sent as `503`, see below |
 | **503** | Service Unavailable | Service temporarily unavailable |
+| **504** | Gateway Timeout | The model's provider did not answer in time. Sent as `503`, see below |
+| **529** | Overloaded | `/v1/messages` only: free model queue or Coding Plan limit |
 
 ## Common Error Codes
 
@@ -60,12 +65,34 @@ The Electron Hub API uses standard HTTP status codes to indicate the success or 
 ### 402 - Payment Required
 
 **Insufficient Credits**
-- **Cause:** Your account has insufficient credits or balance
-- **Solution:** Purchase additional credits or upgrade your plan
+- **Cause:** Your balance is empty, or this request could cost more than what is left
+- **Solution:** Shorten the prompt, wait for the next refill, purchase additional credits or upgrade your plan
+
+**Insufficient Neutrinos**
+- **Cause:** A `:free` model costs more Neutrinos than you have left today
+- **Solution:** Wait for the reset at 21:00 UTC, or earn more by watching ads
+
+**Proxy Key Allocation Used Up**
+- **Cause:** The proxy key has spent its `allocated_ammount` for the day, week or month
+- **Solution:** Raise the allocation, or wait for the key's next [reset](/api-reference/proxy-create#spend-limit)
 
 **Pro or Ultimate Model Access**
 - **Cause:** Using a Pro model without a paid plan or pay-as-you-go credits, or an Ultimate model below the Pro plan
 - **Solution:** Pro models: any plan from Starter up, or pay-as-you-go credits. Ultimate models: the Pro plan or above
+
+Most balance and model access errors also carry a `reason` you can check in code:
+
+| `reason` | Meaning |
+|---|---|
+| `no_credits` | No credits left that can pay for this request |
+| `payg_off` | You have permanent credits, but they are switched off in the console |
+| `payg_cap` | Your permanent credits reached this month's spend cap |
+| `ultimate_tier` | The model needs the Pro plan or above |
+
+### 413 - Content Too Large
+
+- **Cause:** The request body is larger than 64 MB (code `request_too_large`), an audio file for [transcription](/api-reference/audio/transcriptions) is over the model's size limit, or the model's provider refused the input as too large
+- **Solution:** Send a smaller file or a shorter request. Retrying the same request fails again
 
 ### Routing Errors
 
@@ -91,7 +118,21 @@ See [Provider Routing](/routing/provider-routing) and [Auto Router](/routing/aut
 
 **Model Temporarily Unavailable**
 - **Cause:** The requested model is temporarily offline
-- **Solution:** Try again later or use an alternative model
+- **Solution:** Try again later or use an alternative model. If the response has a `Retry-After` header, wait that many seconds
+
+### 502 and 504 - Provider Failures
+
+- **Cause:** `502`: the model's provider failed or sent an empty answer. `504`: it did not answer in time
+- **Solution:** Retry with exponential backoff, or set [fallback models](/routing/model-fallbacks)
+
+These reach you with HTTP status `503`. The original status is in the `X-EH-Upstream-Status` header, and on model endpoints also in the `code` field of the error body. In a streamed response the HTTP status is already `200`, so the error arrives as an event in the stream with the same `code`.
+
+### 529 - Overloaded
+
+- **Cause:** Only on `/v1/messages`, in place of `429`. Either the `:free` model queue is full or you already have a free request running, or a Coding Plan key is out of concurrent slots or requests per minute
+- **Solution:** Wait the number of seconds in the `Retry-After` header, then retry
+
+The error type is `overloaded_error`. The same limits return `429` on the other endpoints.
 
 ## Error Response Format
 
@@ -144,7 +185,7 @@ async function makeAPICall(requestFn, maxRetries = 3) {
 ```javascript
 try {
   const response = await electronhubAPI.chat.completions.create({
-    model: 'gpt-4',
+    model: 'gpt-6.2-sol',
     messages: messages
   });
 } catch (error) {

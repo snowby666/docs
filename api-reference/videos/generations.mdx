@@ -6,6 +6,10 @@ description: 'Generate videos from text prompts via Server-Sent Events (SSE)'
 
 Create original short videos from text prompts. This endpoint streams results over SSE. Send `Accept: text/event-stream` to receive incremental updates until completion.
 
+<Warning>
+No video model is available right now. When one is, it is listed with `/v1/videos/generations` under `endpoints` in [List Models](/api-reference/models). Use its id in place of `VIDEO_MODEL_ID` below.
+</Warning>
+
 <Info>
 Video generation typically takes 3–6 minutes to complete. Set your HTTP client timeout to at least 600–900 seconds to avoid premature disconnects.
 </Info>
@@ -20,7 +24,7 @@ import httpx, orjson
 url = "https://api.electronhub.ai/v1/videos/generations"
 
 payload = {
-    "model": "midjourney-video",
+    "model": "VIDEO_MODEL_ID",
     "prompt": "a playful cat",
     # "size": "16:9",  # optional
 }
@@ -48,7 +52,7 @@ curl -N -X POST "https://api.electronhub.ai/v1/videos/generations" \
   -H "Content-Type: application/json" \
   --max-time 900 \
   -d '{
-    "model": "midjourney-video",
+    "model": "VIDEO_MODEL_ID",
     "prompt": "a playful cat",
     "size": "16:9"
   }'

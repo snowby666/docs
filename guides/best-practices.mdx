@@ -144,7 +144,7 @@ async function makeAPICall(requestFn, maxRetries = 3) {
 ```javascript
 // Good: Clear, specific prompt
 {
-  "model": "gpt-3.5-turbo",
+  "model": "gpt-6.2-sol",
   "messages": [
     {
       "role": "system",
@@ -159,7 +159,7 @@ async function makeAPICall(requestFn, maxRetries = 3) {
 
 // Less effective: Vague prompt
 {
-  "model": "gpt-3.5-turbo",
+  "model": "gpt-6.2-sol",
   "messages": [
     {
       "role": "user",
@@ -204,13 +204,13 @@ const logger = {
 const startTime = Date.now();
 try {
   const response = await electronhub.chat.completions.create({
-    model: 'gpt-3.5-turbo',
+    model: 'gpt-6.2-sol',
     messages: messages
   });
   
   logger.logAPICall(
     'chat/completions',
-    'gpt-3.5-turbo',
+    'gpt-6.2-sol',
     response.usage.total_tokens,
     Date.now() - startTime,
     'success'
@@ -218,7 +218,7 @@ try {
 } catch (error) {
   logger.logAPICall(
     'chat/completions',
-    'gpt-3.5-turbo',
+    'gpt-6.2-sol',
     0,
     Date.now() - startTime,
     'error'

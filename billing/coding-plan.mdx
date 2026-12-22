@@ -36,6 +36,7 @@ Only `:dev` models. Only with an `ek-dev-` key. Use your master key for everythi
 | Standard · 1× | `qwen3.8-27b:dev` | <Icon src="/images/modality-text.svg" size={18} /> <Icon src="/images/modality-image.svg" size={18} /> → <Icon src="/images/modality-text.svg" size={18} /> | 262K · BF16 | Vision. |
 | Standard · 1× | `minimax-m2.7:dev` | <Icon src="/images/modality-text.svg" size={18} /> → <Icon src="/images/modality-text.svg" size={18} /> | 180K · FP8 | Text only. |
 | Heavy · 3× | `glm-5.3:dev` | <Icon src="/images/modality-text.svg" size={18} /> → <Icon src="/images/modality-text.svg" size={18} /> | 262K · FP8 | Text only. Uses **3** concurrent slots. **Turbo only.** |
+| Heavy · 3× | `glm-5.4:dev` | <Icon src="/images/modality-text.svg" size={18} /> <Icon src="/images/modality-image.svg" size={18} /> → <Icon src="/images/modality-text.svg" size={18} /> | 262K | Vision. Uses **3** concurrent slots. **Turbo only.** |
 
 All of them support tools on `/v1/chat/completions`, `/v1/messages`, and `/v1/responses`.
 
@@ -47,7 +48,7 @@ All of them support tools on `/v1/chat/completions`, `/v1/messages`, and `/v1/re
 
 1. Subscribe at [Dashboard](https://app.electronhub.ai) → **Console** → **Coding Plan**.
 2. Copy the `ek-dev-...` key from that tab (regen invalidates the old key immediately).
-3. Call the API:
+3. Call the API (`glm-5.3:dev` needs Turbo; on Lite, use a Flash or Standard model):
 
 ```bash
 curl -X POST "https://api.electronhub.ai/v1/chat/completions" \
@@ -69,11 +70,11 @@ These controls keep the pool usable. None of them are a hard token cap.
 | Series | Slots / request | Lite (2) | Turbo (6) |
 |---|---|---|---|
 | Flash · Standard | 1 | 2 at once | 6 at once |
-| Heavy (`glm-5.3:dev`) | 3 | **Blocked** (`403`) | 2 Heavy |
+| Heavy (`glm-5.3:dev`, `glm-5.4:dev`) | 3 | **Blocked** (`403`) | 2 Heavy |
 
 A request holds its slots until it finishes. If it needs more slots than are free → `429` with `Retry-After`.
 
-In the slow lane, concurrency drops to **1** on Lite and **2** on Turbo. Heavy needs 3 slots, so it is refused with `403` / `model_slots_exceeded` until the healthy cap returns. Flash and Standard still run. On Lite, Heavy is never available — upgrade to Turbo for `glm-5.3:dev`.
+In the slow lane, concurrency drops to **1** on Lite and **2** on Turbo. Heavy needs 3 slots, so it is refused with `403` / `model_slots_exceeded` until the healthy cap returns. Flash and Standard still run. On Lite, Heavy is never available — upgrade to Turbo for `glm-5.3:dev` and `glm-5.4:dev`.
 
 ### Full-speed headroom
 
@@ -146,7 +147,7 @@ To enforce fair use we keep short samples of recent requests per `ek-dev-` key (
   <Accordion title="What happens when the subscription ends?">
     The `ek-dev-` key is deactivated. Resubscribe to restore it.
   </Accordion>
-  <Accordion title="Why can’t Lite run glm-5.3:dev?">
+  <Accordion title="Why can’t Lite run glm-5.3:dev or glm-5.4:dev?">
     Heavy uses 3 concurrent slots. Lite has 2, so admission refuses it with `model_slots_exceeded`. Upgrade to Turbo (6 slots) to run Heavy.
   </Accordion>
 </AccordionGroup>
