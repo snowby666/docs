@@ -38,6 +38,10 @@ Create edited or extended versions of an existing image.
   Format of the generated images ("url" or "b64_json")
 </ParamField>
 
+<ParamField body="public" type="boolean" default="false">
+  Add the edited images, the prompt and your username to the public community gallery. On the Free plan they are always added, whatever you send here. On paid plans they are added only with `public: true`.
+</ParamField>
+
 ### Response
 
 Returns an array of image objects with URLs or base64-encoded images.

@@ -30,15 +30,20 @@ Prompt caching uses a tiered pricing structure based on cache duration and usage
 
 | Model | Base Input Tokens | 5m Cache Writes | 1h Cache Writes | Cache Hits & Refreshes | Output Tokens |
 |-------|-------------------|------------------|------------------|------------------------|---------------|
-| Claude Opus 4.5 | \$5 / MTok | \$6.25 / MTok | \$10 / MTok | \$0.50 / MTok | \$25 / MTok |
-| Claude Opus 4.1 | \$15 / MTok | \$18.75 / MTok | \$30 / MTok | \$1.50 / MTok | \$75 / MTok |
-| Claude Opus 4 | \$15 / MTok | \$18.75 / MTok | \$30 / MTok | \$1.50 / MTok | \$75 / MTok |
-| Claude Sonnet 4.5 | \$3 / MTok | \$3.75 / MTok | \$6 / MTok | \$0.30 / MTok | \$15 / MTok |
-| Claude Sonnet 4 | \$3 / MTok | \$3.75 / MTok | \$6 / MTok | \$0.30 / MTok | \$15 / MTok |
-| Claude Sonnet 3.7 | \$3 / MTok | \$3.75 / MTok | \$6 / MTok | \$0.30 / MTok | \$15 / MTok |
-| Claude Haiku 4.5 | \$1 / MTok | \$1.25 / MTok | \$2 / MTok | \$0.10 / MTok | \$5 / MTok |
-| Claude Haiku 3.5 | \$0.80 / MTok | \$1 / MTok | \$1.6 / MTok | \$0.08 / MTok | \$4 / MTok |
-| Claude Haiku 3 | \$0.25 / MTok | \$0.30 / MTok | \$0.50 / MTok | \$0.03 / MTok | \$1.25 / MTok |
+| Claude Fable 5.2 | \$8 / MTok | \$10 / MTok | \$16 / MTok | \$0.80 / MTok | \$40 / MTok |
+| Claude Fable 5.1 | \$10 / MTok | \$12.50 / MTok | \$20 / MTok | \$1 / MTok | \$50 / MTok |
+| Claude Fable 5 | \$10 / MTok | \$12.50 / MTok | \$20 / MTok | \$1 / MTok | \$50 / MTok |
+| Claude Opus 5.5 | \$4 / MTok | \$5 / MTok | \$8 / MTok | \$0.40 / MTok | \$20 / MTok |
+| Claude Opus 5 | \$5 / MTok | \$6.25 / MTok | \$10 / MTok | \$0.50 / MTok | \$25 / MTok |
+| Claude Opus 4.8 | \$5 / MTok | \$6.25 / MTok | \$10 / MTok | \$0.50 / MTok | \$25 / MTok |
+| Claude Opus 4.7 | \$5 / MTok | \$6.25 / MTok | \$10 / MTok | \$0.50 / MTok | \$25 / MTok |
+| Claude Opus 4.6 | \$5 / MTok | \$6.25 / MTok | \$10 / MTok | \$0.50 / MTok | \$25 / MTok |
+| Claude Sonnet 5.5 | \$2 / MTok | \$2.50 / MTok | \$4 / MTok | \$0.20 / MTok | \$10 / MTok |
+| Claude Sonnet 5 | \$2 / MTok | \$2.50 / MTok | \$4 / MTok | \$0.20 / MTok | \$10 / MTok |
+| Claude Sonnet 4.6 | \$3 / MTok | \$3.75 / MTok | \$6 / MTok | \$0.30 / MTok | \$15 / MTok |
+| Claude Haiku 5.5 | \$0.10 / MTok | \$0.125 / MTok | \$0.20 / MTok | \$0.01 / MTok | \$0.50 / MTok |
+
+Rows for `-thinking` models cost the same as the base model. Current prices are always in [List Models](/api-reference/models).
 
 The pricing multipliers are:
 - **5-minute cache writes**: 1.25x the base input tokens price
@@ -65,29 +70,28 @@ Reserve cache breakpoints for large, static content like character cards, CSV da
 
 #### Anthropic Format (`/v1/messages`)
 
+The system prompt goes in the top-level `system` field, not in `messages`.
+
 <CodeGroup>
 
 ```javascript JavaScript
 const message = await anthropic.messages.create({
   model: 'claude-sonnet-4-6',
   max_tokens: 1000,
-  messages: [
+  system: [
     {
-      role: 'system',
-      content: [
-        {
-          type: 'text',
-          text: 'You are a historian. You know the following book:'
-        },
-        {
-          type: 'text',
-          text: 'HUGE TEXT BODY',
-          cache_control: {
-            type: 'ephemeral'
-          }
-        }
-      ]
+      type: 'text',
+      text: 'You are a historian. You know the following book:'
     },
+    {
+      type: 'text',
+      text: 'HUGE TEXT BODY',
+      cache_control: {
+        type: 'ephemeral'
+      }
+    }
+  ],
+  messages: [
     {
       role: 'user',
       content: 'What triggered the collapse?'
@@ -100,23 +104,20 @@ const message = await anthropic.messages.create({
 message = client.messages.create(
     model="claude-sonnet-4-6",
     max_tokens=1000,
-    messages=[
+    system=[
         {
-            "role": "system",
-            "content": [
-                {
-                    "type": "text",
-                    "text": "You are a historian. You know the following book:"
-                },
-                {
-                    "type": "text",
-                    "text": "HUGE TEXT BODY",
-                    "cache_control": {
-                        "type": "ephemeral"
-                    }
-                }
-            ]
+            "type": "text",
+            "text": "You are a historian. You know the following book:"
         },
+        {
+            "type": "text",
+            "text": "HUGE TEXT BODY",
+            "cache_control": {
+                "type": "ephemeral"
+            }
+        }
+    ],
+    messages=[
         {
             "role": "user",
             "content": "What triggered the collapse?"
@@ -132,14 +133,11 @@ curl -X POST "https://api.electronhub.ai/v1/messages" \
   -d '{
     "model": "claude-sonnet-4-6",
     "max_tokens": 1000,
+    "system": [
+      {"type": "text", "text": "You are a historian. You know the following book:"},
+      {"type": "text", "text": "HUGE TEXT BODY", "cache_control": {"type": "ephemeral"}}
+    ],
     "messages": [
-      {
-        "role": "system",
-        "content": [
-          {"type": "text", "text": "You are a historian. You know the following book:"},
-          {"type": "text", "text": "HUGE TEXT BODY", "cache_control": {"type": "ephemeral"}}
-        ]
-      },
       {"role": "user", "content": "What triggered the collapse?"}
     ]
   }'
@@ -378,24 +376,21 @@ Specify cache duration with the `ttl` parameter:
 const message = await anthropic.messages.create({
   model: 'claude-sonnet-4-6',
   max_tokens: 1000,
-  messages: [
+  system: [
     {
-      role: 'system',
-      content: [
-        {
-          type: 'text',
-          text: 'You are a helpful assistant. Use this knowledge base:'
-        },
-        {
-          type: 'text',
-          text: 'LARGE KNOWLEDGE BASE TEXT',
-          cache_control: {
-            type: 'ephemeral',
-            ttl: '1h'  // Cache for 1 hour instead of default 5 minutes
-          }
-        }
-      ]
+      type: 'text',
+      text: 'You are a helpful assistant. Use this knowledge base:'
     },
+    {
+      type: 'text',
+      text: 'LARGE KNOWLEDGE BASE TEXT',
+      cache_control: {
+        type: 'ephemeral',
+        ttl: '1h'  // Cache for 1 hour instead of default 5 minutes
+      }
+    }
+  ],
+  messages: [
     {
       role: 'user',
       content: 'What is machine learning?'
@@ -408,21 +403,18 @@ const message = await anthropic.messages.create({
 message = client.messages.create(
     model="claude-sonnet-4-6",
     max_tokens=1000,
-    messages=[
+    system=[
+        {"type": "text", "text": "You are a helpful assistant. Use this knowledge base:"},
         {
-            "role": "system",
-            "content": [
-                {"type": "text", "text": "You are a helpful assistant. Use this knowledge base:"},
-                {
-                    "type": "text",
-                    "text": "LARGE KNOWLEDGE BASE TEXT",
-                    "cache_control": {
-                        "type": "ephemeral",
-                        "ttl": "1h"  # Cache for 1 hour instead of default 5 minutes
-                    }
-                }
-            ]
-        },
+            "type": "text",
+            "text": "LARGE KNOWLEDGE BASE TEXT",
+            "cache_control": {
+                "type": "ephemeral",
+                "ttl": "1h"  # Cache for 1 hour instead of default 5 minutes
+            }
+        }
+    ],
+    messages=[
         {"role": "user", "content": "What is machine learning?"}
     ]
 )
@@ -435,18 +427,15 @@ curl -X POST "https://api.electronhub.ai/v1/messages" \
   -d '{
     "model": "claude-sonnet-4-6",
     "max_tokens": 1000,
-    "messages": [
+    "system": [
+      {"type": "text", "text": "You are a helpful assistant. Use this knowledge base:"},
       {
-        "role": "system",
-        "content": [
-          {"type": "text", "text": "You are a helpful assistant. Use this knowledge base:"},
-          {
-            "type": "text",
-            "text": "LARGE KNOWLEDGE BASE TEXT",
-            "cache_control": {"type": "ephemeral", "ttl": "1h"}
-          }
-        ]
-      },
+        "type": "text",
+        "text": "LARGE KNOWLEDGE BASE TEXT",
+        "cache_control": {"type": "ephemeral", "ttl": "1h"}
+      }
+    ],
+    "messages": [
       {"role": "user", "content": "What is machine learning?"}
     ]
   }'

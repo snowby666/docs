@@ -3,37 +3,58 @@ title: "Get Usage"
 openapi: "GET /user/me"
 ---
 
-Retrieve current user usage statistics, account information, and billing details.
+Retrieve current user usage statistics, account information, and billing details. Use your main API key; proxy keys are refused.
+
+<Warning>
+  The response includes your **API key** and **email address**. Do not log it, print it in shared consoles, or send it to a browser. Keep only the fields you need.
+</Warning>
 
 ## Response
 
-Returns comprehensive usage information including subscription status, remaining credits, token usage, request history, and endpoint-specific usage statistics.
+Returns your subscription, credit balances, token usage, daily history, and request counts per endpoint. The example is shortened; account fields such as the API key and email address are left out.
 
 ## Example Response
 
 ```json
 {
   "subscription": "pro",
-  "credits": 1250,
+  "credits": 37.4218,
+  "weekly_credits": 50,
+  "flex_credits": {
+    "enabled": true,
+    "balance": 6.5
+  },
+  "permanent_credits": {
+    "enabled": true,
+    "balance": 24.18,
+    "monthly_limit": 100,
+    "monthly_spent": 12.4,
+    "monthly_remaining": 87.6
+  },
   "usage": {
     "input_tokens": 45230,
     "output_tokens": 12870
   },
   "history": [
     {
-      "date": "2024-12-26",
-      "requests": 142
+      "date": "2026-12-20",
+      "requests": 98,
+      "credits": 1.2041,
+      "input_tokens": 18210,
+      "output_tokens": 5120
     },
     {
-      "date": "2024-12-25",
-      "requests": 98
+      "date": "2026-12-21",
+      "requests": 142,
+      "credits": 2.0317,
+      "input_tokens": 27020,
+      "output_tokens": 7750
     }
   ],
   "endpoints": {
     "chat.completions": 95,
     "images.generations": 23,
-    "images.edits": 5,
-    "videos.generations": 2
+    "images.edits": 5
   }
 }
 ```
@@ -52,7 +73,9 @@ headers = {
 
 client = Client()
 response = client.get("https://api.electronhub.ai/v1/user/me", headers=headers)
-print(response.json())
+data = response.json()
+# The response includes your API key and email: print only what you need.
+print(data["credits"], data["permanent_credits"]["balance"])
 ```
 
 ```javascript Node.js
@@ -64,7 +87,8 @@ const response = await fetch('https://api.electronhub.ai/v1/user/me', {
 });
 
 const data = await response.json();
-console.log(data);
+// The response includes your API key and email: log only what you need.
+console.log(data.credits, data.permanent_credits.balance);
 ```
 
 ```bash cURL
@@ -79,8 +103,21 @@ curl -X GET "https://api.electronhub.ai/v1/user/me" \
 ### subscription
 Your current subscription plan (e.g., "free", "starter", "pro", "enterprise")
 
-### credits  
-Number of credits remaining in your account
+### credits
+What is left of your plan's weekly credits, in US dollars, as a decimal number. Bought and saved credits are not included. `weekly_credits` is the plan's full weekly amount.
+
+### permanent_credits
+Credits you bought (pay-as-you-go):
+- `balance` - Remaining balance in US dollars
+- `enabled` - Whether they are switched on
+- `monthly_limit` - Your monthly spending limit in US dollars, `0` for no limit
+- `monthly_spent` - Spent this month
+- `monthly_remaining` - Left under the monthly limit, `null` when there is no limit
+
+### flex_credits
+Weekly credits saved in your Flex wallet:
+- `balance` - Saved balance in US dollars
+- `enabled` - Whether they are switched on
 
 ### usage
 Token usage statistics:
@@ -88,7 +125,7 @@ Token usage statistics:
 - `output_tokens` - Total output tokens generated
 
 ### history
-Array of daily usage records showing request counts by date
+Array of daily records for up to 30 days: `date`, `requests`, `credits`, `input_tokens` and `output_tokens`
 
 ### endpoints
 Usage breakdown by API endpoint:
@@ -97,13 +134,11 @@ Usage breakdown by API endpoint:
 - `images.edits` - Image editing requests
 - `videos.generations` - Video generation requests
 
+Other endpoints, such as `messages`, `responses`, `embeddings` and `audio.speech`, have their own counts in the same object.
+
 ## Use Cases
 
 - **Monitor Usage**: Track API consumption to manage costs
 - **Billing Information**: Check remaining credits and subscription status
 - **Usage Analytics**: Analyze patterns in API usage over time
 - **Endpoint Analysis**: Understand which endpoints are used most frequently
-
-## Rate Limits
-
-This endpoint is subject to standard rate limits. You can check usage information up to once per minute without impacting your request quota. 

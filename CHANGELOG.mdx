@@ -43,11 +43,11 @@ Coding Plan slows heavy users sooner; long-context Flash windows shrink. Tokens 
 
 ## [2026-10-20] - DevPass: drop DeepSeek V4 Flash, add MiMo V2.6 Flash
 
-Verboo no longer serves DeepSeek V4 Flash or the 0731 checkpoint. Coding Plan follows that list.
+DeepSeek V4 Flash and its 0731 checkpoint are no longer available on the Coding Plan.
 
-- **Removed from the plan:** `deepseek-v4-flash:dev`, `deepseek-v4-flash-0731:dev`, `mimo-v2.5:dev`. The free alias `deepseek-v4-flash:free` is removed with them (it was Verboo-only).
-- **New model:** `mimo-v2.6-flash:dev` (Flash, 0.5×) — Verboo `pro/mimo-v2.6-flash`, **1M** context, image input, reasoning, native tools. 309B total, 15B active.
-- Credit-billed `deepseek-v4-flash` is unchanged (Gonka, Dahl, Jewproxy). Public `mimo-v2.5` and `mimo-v2.5-pro` now route through InferHub.
+- **Removed from the plan:** `deepseek-v4-flash:dev`, `deepseek-v4-flash-0731:dev`, `mimo-v2.5:dev`. `deepseek-v4-flash:free` was removed at the same time and is available again since.
+- **New model:** `mimo-v2.6-flash:dev` (Flash, 0.5×): **1M** context at launch (524K on Turbo and 262K on Lite since 2026-11-19), image input, reasoning, native tools. 309B total, 15B active.
+- Credit-billed `deepseek-v4-flash` is unchanged. `mimo-v2.5` and `mimo-v2.5-pro` have since been retired; use `mimo-v2.6-flash`.
 - See [Coding Plan (DevPass)](/billing/coding-plan)
 
 ## [2026-10-04] - Decisions endpoint and Jev
@@ -75,21 +75,21 @@ Coding Plan concurrency returns to its launch levels, Heavy-series requests are 
 
 ## [2026-09-24] - DevPass: DeepSeek V4.1 Flash
 
-Coding Plan adds DeepSeek-V4.1-Flash via Verboo.
+Coding Plan adds DeepSeek V4.1 Flash.
 
-- **New model:** `deepseek-v4.1-flash:dev` (Standard, 1×) — Verboo `pro/deepseek-v4.1-flash`, InferHub bare alias `deepseek-v4.1-flash` when Verboo is down. **1M** context, **FP8 + FP4** (FP4 experts, FP8 attention). 552B backbone, 8B active on prefill and 16B on decode. Native vision, native tools, thinking deltas, prompt `cached_tokens`.
+- **New model:** `deepseek-v4.1-flash:dev` (Standard, 1×): **1M** context at launch (524K on Turbo and 262K on Lite since 2026-11-19), **FP8 + FP4** (FP4 experts, FP8 attention). 552B backbone, 8B active on prefill and 16B on decode. Native vision, native tools, thinking deltas, prompt `cached_tokens`.
 - See [Coding Plan (DevPass)](/billing/coding-plan)
 
 ## [2026-09-07] - DevPass: Qwen3.8 27B restored
 
-Coding Plan restores Qwen3.8 27B via Verboo.
+Qwen3.8 27B is back on the Coding Plan.
 
-- **Restored model:** `qwen3.8-27b:dev` (Standard, 1×) — Verboo `pro/qwen3.8-27b`, **262K** context, vision, native tools, thinking deltas.
+- **Restored model:** `qwen3.8-27b:dev` (Standard, 1×): **262K** context, vision, native tools, thinking deltas.
 - See [Coding Plan (DevPass)](/billing/coding-plan)
 
 ## [2026-09-04] - DevPass: Kimi K2.6 and K2.7 Code removed
 
-Coding Plan drops the Moonshot Kimi `:dev` hops.
+Coding Plan drops the Kimi `:dev` models.
 
 - **Removed from the plan:** `kimi-k2.6:dev`, `kimi-k2.7-code:dev`.
 - Public `kimi-k2.6` and `kimi-k2.7-code` (credit-billed) are unchanged.
@@ -97,7 +97,7 @@ Coding Plan drops the Moonshot Kimi `:dev` hops.
 
 ## [2026-08-29] - DevPass: GLM 5.3 and GLM 5.3 Flash
 
-Coding Plan moves the GLM hop from 5.2 to 5.3 and adds Flash.
+Coding Plan moves GLM from 5.2 to 5.3 and adds GLM 5.3 Flash.
 
 - **New models:** `glm-5.3:dev` (Heavy, 2×): 744B-A40B, **262K** context, FP8, text-only, reasoning always on (`low` / `high` / `max`). `glm-5.3-flash:dev` (Flash, 0.5×): 320B-A18B, **1M** context, FP8, native multimodal (text, image, video).
 - **Removed from the plan:** `glm-5.2:dev`, `gpt-oss-120b:dev`, `gemma-4-31b-it:dev`.
@@ -106,10 +106,10 @@ Coding Plan moves the GLM hop from 5.2 to 5.3 and adds Flash.
 
 ## [2026-08-24] - DevPass: Qwen3.8 27B replaces GLM 4.7 Flash
 
-Coding Plan swaps the GLM Flash `:dev` hop for Verboo Qwen3.8 27B.
+Coding Plan replaces the GLM Flash `:dev` model with Qwen3.8 27B.
 
-- **New model:** `qwen3.8-27b:dev` (Standard, 1×) — Verboo `pro/qwen3.8-27b`, **262K** context, vision, native tools, thinking deltas, prompt `cached_tokens`.
-- **Removed:** `glm-4.7-flash:dev` (and the unpublished `cglm-4.7-flash:dev` catalog typo).
+- **New model:** `qwen3.8-27b:dev` (Standard, 1×): **262K** context, vision, native tools, thinking deltas, prompt `cached_tokens`.
+- **Removed:** `glm-4.7-flash:dev`.
 - See [Coding Plan (DevPass)](/billing/coding-plan)
 
 ## [2026-08-14] - DevPass: DeepSeek V4 Flash 0731
@@ -184,7 +184,7 @@ OpenAI models now have a **monthly token budget** per subscription plan, mirrori
 | **Enterprise** | 300M tokens |
 
 - **Applies to:** all OpenAI models (e.g. `gpt-4o`, `gpt-4.1`, `o3`, `o4-mini`) across `/chat/completions`, `/messages`, and `/responses`.
-- **Exemptions:** Pay-as-you-go users with active permanent credits are billed per use and bypass the budget; admin keys are unlimited.
+- **Permanent credits:** when they are switched on, requests past the budget are paid from them (updated November 23, 2026).
 - **Exceeding the budget** returns a `429` with a message indicating the limit and reset date, independent of your per-minute rate limit.
 - See [Rate Limits](/getting-started/rate-limits#openai-models-monthly-token-limits) for full details.
 

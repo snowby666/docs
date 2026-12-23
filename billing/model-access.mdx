@@ -16,8 +16,13 @@ Electron Hub has three main model categories:
     - Models that end with `:free` (e.g., `gpt-oss-20b:free`)
     - Use **Neutrinos** instead of credits
     - No subscription required
+    - On the Free plan, a **verified Discord account** is required (see below)
     - Best for: Testing, light usage, learning
   </Card>
+
+  <Info>
+    <strong>Discord verification (Free plan):</strong> to prevent abuse, an account on the Free plan must verify a Discord account before it can call `:free` models. In the [app](https://app.electronhub.ai), open **Settings → Security → Identity Verification** and follow the steps there: join the verification server on Discord, get a code from the bot, and paste it into the app. Until then, `:free` requests return `403` with the type [`otp_required`](/getting-started/errors). Paid plans do not need this step. Buying pay-as-you-go credits does not replace it.
+  </Info>
   
   <Warning>
     <strong>Uptime:</strong> Not guaranteed. Free models are served by third-party providers on shared, limited capacity, so requests may be queued, slowed or refused at peak times.
@@ -63,7 +68,7 @@ Electron Hub has three main model categories:
 </Card>
 
 <Card title="Ultimate models" icon="infinity" color="#EF4444">
-  - `gpt-6.2-astra`, `gpt-6-astra`
+  - `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6-astra`
   - `claude-fable-5-2`, `claude-fable-5-1`, `claude-fable-5`
 </Card>
 
@@ -71,12 +76,12 @@ Electron Hub has three main model categories:
 
 <Columns cols={2}>
   <Card title="Free" icon="gift" color="#10B981">
-    - Free models (with Neutrinos)
+    - Free models (with Neutrinos, after Discord verification)
     - Freemium models (with credits)
   </Card>
 
   <Card title="Free + pay-as-you-go credits" icon="wallet" color="#8B5CF6">
-    - Free models
+    - Free models (after Discord verification)
     - Freemium models
     - **Pro models**
   </Card>

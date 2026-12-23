@@ -22,22 +22,20 @@ Subscriptions provide weekly credits that automatically refill every Sunday, alo
 
 Electron Hub offers several monthly subscription tiers, available through **Creem** (recommended), **lava.top**, or **Ko-fi**:
 
-| Tier | Weekly Credits | Max Bots | Studio Credits |
-|------|----------------|----------|----------------|
-| Free | $0.25 | 5 | 5 |
-| Starter | $8 | 20 | 20 |
-| Plus | $15 | 30 | 50 |
-| Core | $30 | 50 | 75 |
-| Pro | $50 | 100 | 150 |
-| Business | $100 | 150 | 300 |
-| Enterprise | $200 | 200 | 500 |
+| Tier | Weekly Credits | Requests per Minute |
+|------|----------------|---------------------|
+| Free | $0.25 | 5 |
+| Starter | $8 | 10 |
+| Plus | $15 | 15 |
+| Core | $30 | 20 |
+| Pro | $50 | 30 |
+| Business | $100 | 60 |
+| Enterprise | $200 | 100 |
 
 <Card title="Benefits of Higher Tiers" icon="arrow-up" color="#8B5CF6">
   - More weekly credits
   - Access to Pro models (and Ultimate models on Pro and above)
-  - Higher rate limits
-  - More bot creation slots
-  - More studio credits (for AI bot creation)
+  - Higher [rate limits](/getting-started/rate-limits)
 </Card>
 
 ## Annual vs Monthly Billing
@@ -63,8 +61,8 @@ Enterprise is the highest subscription tier:
 
 <Card title="Benefits" icon="gift" color="#F59E0B">
   - **$200/week** credits
-  - 200 max bots
-  - 500 studio credits
+  - **100** requests per minute
+  - Every model, including Ultimate models
 </Card>
 
 <Info>
@@ -93,7 +91,7 @@ You can subscribe with **Creem** (recommended), **lava.top**, or **Ko-fi**. All 
     </Steps>
 
     <Info>
-      Creem subscribers get a **Manage billing** button (update card, invoices, change plan) and a **Cancel** option on the Billing → Subscription page.
+      Change plans in the plan table on the Billing → Subscription page (see [Changing Plans](#changing-plans)). The **Manage billing** button on the same page opens the Creem portal, for your card, invoices and cancellation. You can also cancel with the **Cancel** option on the page.
     </Info>
 
     <Tip>
@@ -144,8 +142,22 @@ You can subscribe with **Creem** (recommended), **lava.top**, or **Ko-fi**. All 
 </Tabs>
 
 <Warning>
-  You can only have one active subscription provider at a time (Creem, lava.top, or Ko-fi). Cancel the existing one before switching. On Creem you can also change plans in the billing portal.
+  You can only have one active subscription provider at a time (Creem, lava.top, or Ko-fi). Cancel the existing one before switching. To move to another plan on Creem, there is no need to cancel: see [Changing Plans](#changing-plans).
 </Warning>
+
+## Changing Plans
+
+Creem subscribers change plans in **Console → Billing → Subscription**, not in the Creem portal. The app shows what changes and when before you confirm.
+
+| Change | When it starts | What you pay |
+|--------|----------------|--------------|
+| **Upgrade** (a higher price, including monthly to annual) | At once | Your card is charged the prorated difference for the rest of the paid period. Tax may be added; the receipt has the exact amount |
+| **Downgrade** (a lower price, including annual to monthly) | When the paid period ends | Nothing is charged or refunded now. You keep your current plan until then |
+
+- **Undo a downgrade:** until it starts, the page shows a **Keep** button that cancels the change.
+- **Weekly credits after an upgrade:** if fewer than 7 days are left in the paid period, the extra weekly credits are added in proportion to the days left. The rest is added at the renewal or the weekly refill, whichever comes first.
+
+On lava.top and Ko-fi, cancel first, then subscribe to the new plan.
 
 ## Subscription Renewal
 

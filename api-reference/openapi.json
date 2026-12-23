@@ -435,7 +435,7 @@
     "/user/me": {
       "get": {
         "summary": "Get Usage",
-        "description": "Get current user usage statistics and account information",
+        "description": "Get current user usage statistics and account information. The response includes your API key and email address: do not log it.",
         "operationId": "getUsage",
         "tags": [
           "User"
@@ -6697,7 +6697,7 @@
           "public": {
             "type": "boolean",
             "default": false,
-            "description": "Add the prompt and image to the public gallery. Generated images are always hosted at public URLs, whether or not this is set; this only controls the gallery. Free-plan generations are added to the gallery regardless."
+            "description": "Add the images, the prompt and your username to the public community gallery. On the Free plan they are always added, whatever you send here. On paid plans they are added only when this is true. Generated images are always hosted at public URLs; this only controls the gallery."
           }
         }
       },
@@ -6740,6 +6740,11 @@
               "b64_json"
             ],
             "default": "url"
+          },
+          "public": {
+            "type": "boolean",
+            "default": false,
+            "description": "Add the images, the prompt and your username to the public community gallery. On the Free plan they are always added, whatever you send here. On paid plans they are added only when this is true."
           }
         }
       },
@@ -7342,8 +7347,53 @@
             "description": "Current subscription plan"
           },
           "credits": {
-            "type": "integer",
-            "description": "Remaining credits"
+            "type": "number",
+            "description": "What is left of the plan's weekly credits, in US dollars. Bought and saved credits are not included"
+          },
+          "weekly_credits": {
+            "type": "number",
+            "description": "The plan's full weekly credits, in US dollars"
+          },
+          "permanent_credits": {
+            "type": "object",
+            "description": "Credits you bought (pay-as-you-go)",
+            "properties": {
+              "balance": {
+                "type": "number",
+                "description": "Remaining balance in US dollars"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether they are switched on"
+              },
+              "monthly_limit": {
+                "type": "number",
+                "description": "Monthly spending limit in US dollars, 0 for no limit"
+              },
+              "monthly_spent": {
+                "type": "number",
+                "description": "Spent this month, in US dollars"
+              },
+              "monthly_remaining": {
+                "type": "number",
+                "nullable": true,
+                "description": "Left under the monthly limit, null when there is no limit"
+              }
+            }
+          },
+          "flex_credits": {
+            "type": "object",
+            "description": "Weekly credits saved in the Flex wallet",
+            "properties": {
+              "balance": {
+                "type": "number",
+                "description": "Saved balance in US dollars"
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether they are switched on"
+              }
+            }
           },
           "usage": {
             "type": "object",
@@ -7380,6 +7430,18 @@
                 "requests": {
                   "type": "integer",
                   "description": "Number of requests made on this date"
+                },
+                "credits": {
+                  "type": "number",
+                  "description": "Credits spent on this date, in US dollars"
+                },
+                "input_tokens": {
+                  "type": "integer",
+                  "description": "Input tokens on this date"
+                },
+                "output_tokens": {
+                  "type": "integer",
+                  "description": "Output tokens on this date"
                 }
               }
             }

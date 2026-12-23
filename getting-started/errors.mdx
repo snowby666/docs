@@ -16,7 +16,7 @@ The Electron Hub API uses standard HTTP status codes to indicate the success or 
 | **400** | Bad Request | Invalid request format or parameters |
 | **401** | Unauthorized | Invalid or missing API key |
 | **402** | Payment Required | Not enough credits or Neutrinos, a proxy key over its allocation, or a model your plan does not include |
-| **403** | Forbidden | API key lacks required permissions |
+| **403** | Forbidden | The key or account may not make this request, for example a `:free` model on a Free plan account without a verified Discord account |
 | **404** | Not Found | Endpoint or resource not found |
 | **413** | Content Too Large | Request body or audio file is over the size limit |
 | **429** | Too Many Requests | Rate limit exceeded |
@@ -38,15 +38,25 @@ The Electron Hub API uses standard HTTP status codes to indicate the success or 
 - **Cause:** Your API key has been revoked or expired
 - **Solution:** Generate a new API key from your dashboard
 
+### 403 - Forbidden
+
+**Discord Verification Required** (`type`: `otp_required`)
+- **Cause:** A Free plan account called a `:free` model without a verified Discord account
+- **Solution:** In the [app](https://app.electronhub.ai), open **Settings → Security → Identity Verification** and verify your Discord account, then send the request again. Paid plans do not need this step. See [Free models](/billing/model-access)
+
 ### 429 - Rate Limit Errors
 
 **Request Rate Limit**
 - **Cause:** Too many requests sent in a short time period
 - **Solution:** Implement exponential backoff and respect rate limits
 
+**Daily Request Limit**
+- **Cause:** The account made 10,000 API requests since the last reset. The response has `X-RateLimit-Daily-Limit` and `X-RateLimit-Daily-Remaining` headers
+- **Solution:** Wait for the reset at 21:00 UTC. See [Daily Request Limit](/getting-started/rate-limits#daily-request-limit)
+
 **Token Rate Limit**
-- **Cause:** Token usage has exceeded your plan limits
-- **Solution:** Upgrade your plan or wait for the limit to reset
+- **Cause:** The monthly token budget for Claude or OpenAI models is used up
+- **Solution:** Switch on permanent credits, upgrade your plan, or wait for the budget to reset
 
 ### 400 - Bad Request Errors
 
@@ -88,6 +98,7 @@ Most balance and model access errors also carry a `reason` you can check in code
 | `payg_off` | You have permanent credits, but they are switched off in the console |
 | `payg_cap` | Your permanent credits reached this month's spend cap |
 | `ultimate_tier` | The model needs the Pro plan or above |
+| `plan_limit` | Sent with `429`: a Claude, OpenAI or Google plan limit is used up |
 
 ### 413 - Content Too Large
 
